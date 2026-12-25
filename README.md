@@ -10,6 +10,8 @@ It is built around one principle: **the AI acts only inside limits that people s
 
 ## Table of contents
 
+- [Screenshots and demo](#screenshots-and-demo)
+
 1. [Overview](#1-overview)
 2. [Feature summary](#2-feature-summary)
 3. [System architecture](#3-system-architecture)
@@ -25,6 +27,35 @@ It is built around one principle: **the AI acts only inside limits that people s
 13. [Known limitations & roadmap](#13-known-limitations--roadmap)
 14. [Testing](#14-testing)
 15. [Further documentation](#15-further-documentation)
+
+---
+
+## Screenshots and demo
+
+> Captured from the real React console with **sample data**. The API behind it was a temporary stand-in, not the FastAPI backend, so vendor dispatch and its statuses are simulated.
+
+![Demo: sign in, add a property, create a work order](docs/demo/vengreet-demo.gif)
+
+[Watch the full-quality video (MP4)](docs/demo/vengreet-demo.mp4)
+
+### Sign in
+![Sign-in screen](docs/screenshots/01-login.png)
+
+### Overview
+![Overview with metrics and operations queue](docs/screenshots/02-overview.png)
+
+### Properties
+![Property registry](docs/screenshots/03-properties.png)
+
+![Adding a property](docs/screenshots/04-add-property.png)
+
+### Work orders
+![Creating a work order](docs/screenshots/05-new-work-order.png)
+
+![Work order list after creating one](docs/screenshots/06-work-orders.png)
+
+### Vendors
+![Vendor registry](docs/screenshots/07-vendors.png)
 
 ---
 
