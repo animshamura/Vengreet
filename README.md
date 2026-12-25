@@ -1,12 +1,29 @@
+<div align="center">
+
 # Vengreet
 
-**An AI-assisted vendor operations platform.** Vengreet keeps a registry of your vendors, talks to them (portal, email, SMS and voice), automatically finds and assigns the right vendor for a task, and keeps watching vendors and tasks afterwards, escalating to a person whenever something needs judgment.
+### AI-assisted vendor operations for property preservation and maintenance
 
-It is built around one principle: **the AI acts only inside limits that people set, and every decision is explained and audited.**
+Find the right vendor, dispatch the job, follow it up, and escalate to a person when judgment is needed.
 
-> **Status:** FastAPI backend plus React operations console. Real SMS and voice-call providers are not wired in (see [Known limitations](#13-known-limitations--roadmap)).
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+[Demo](#screenshots-and-demo) · [Getting started](#7-getting-started) · [Architecture](#3-system-architecture) · [API](#10-api-reference) · [Limitations](#13-known-limitations--roadmap)
+
+</div>
 
 ---
+
+Vengreet keeps a registry of your vendors, communicates with them through a portal and email (with SMS and voice adapters ready for a provider), assigns work within limits you set, and monitors every job afterwards.
+
+> **Core principle:** the AI acts only inside limits that people set, and every decision is explained and audited.
+
+> **Project status:** FastAPI backend and React operations console. Real SMS and voice-call providers are not yet connected. See [Known limitations](#13-known-limitations--roadmap).
 
 ## Table of contents
 
@@ -32,30 +49,34 @@ It is built around one principle: **the AI acts only inside limits that people s
 
 ## Screenshots and demo
 
-> Captured from the real React console with **sample data**. The API behind it was a temporary stand-in, not the FastAPI backend, so vendor dispatch and its statuses are simulated.
+<div align="center">
 
-![Demo: sign in, add a property, create a work order](docs/demo/vengreet-demo.gif)
+<img src="docs/demo/vengreet-demo.gif" alt="Demo: sign in, add a property, create a work order" width="800">
 
-[Watch the full-quality video (MP4)](docs/demo/vengreet-demo.mp4)
+<a href="docs/demo/vengreet-demo.mp4">Watch the full-quality video (MP4)</a>
 
-### Sign in
-![Sign-in screen](docs/screenshots/01-login.png)
+</div>
 
-### Overview
-![Overview with metrics and operations queue](docs/screenshots/02-overview.png)
+> Captured from the React console with **sample data** served by a temporary stand-in API, not the FastAPI backend. Vendor dispatch and statuses are simulated.
 
-### Properties
-![Property registry](docs/screenshots/03-properties.png)
-
-![Adding a property](docs/screenshots/04-add-property.png)
-
-### Work orders
-![Creating a work order](docs/screenshots/05-new-work-order.png)
-
-![Work order list after creating one](docs/screenshots/06-work-orders.png)
-
-### Vendors
-![Vendor registry](docs/screenshots/07-vendors.png)
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/01-login.png" alt="Sign in"><br><sub><b>Sign in</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/02-overview.png" alt="Operations overview"><br><sub><b>Operations overview</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/03-properties.png" alt="Property registry"><br><sub><b>Property registry</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/04-add-property.png" alt="Add a property"><br><sub><b>Add a property</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/05-new-work-order.png" alt="New work order"><br><sub><b>New work order</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/06-work-orders.png" alt="Work orders"><br><sub><b>Work orders</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/07-vendors.png" alt="Vendor registry"><br><sub><b>Vendor registry</b></sub></td>
+<td></td>
+</tr>
+</table>
 
 ---
 
@@ -251,6 +272,9 @@ Redis is provisioned in `docker-compose.yml` for future use (shared rate limits,
 
 ## 6. Project structure
 
+<details>
+<summary><b>Show directory tree</b></summary>
+
 ```
 vengreet/
 ├── README.md
@@ -291,6 +315,8 @@ vengreet/
 ```
 
 `agents/`, `ml/`, `repositories/`, `integrations/`, `tasks/` and `utils/` under `app/` are empty placeholders reserved for later phases.
+
+</details>
 
 ---
 
@@ -353,6 +379,9 @@ Choose one:
 
 ## 8. Configuration
 
+<details>
+<summary><b>Show environment variables and dispatch policy</b></summary>
+
 All settings are environment variables (see `.env.example`).
 
 | Variable | Default | Purpose |
@@ -389,9 +418,14 @@ Stored per company; every automation is **off** until an admin enables it.
 | `voice_enabled` / `voice_for_urgent` | `false` / `true` | Voice calling switches |
 | `calling_hours_start` / `calling_hours_end` / `timezone` | `9` / `18` / `UTC` | Calling window (Mon-Sat) |
 
+</details>
+
 ---
 
 ## 9. Roles and permissions
+
+<details>
+<summary><b>Show permission matrix</b></summary>
 
 Permissions are decided by a fixed matrix in `app/core/permissions.py`; they are never decided by an AI.
 
@@ -415,9 +449,14 @@ Permissions are decided by a fixed matrix in `app/core/permissions.py`; they are
 
 The **vendor** role can do nothing except use `/portal/*`, and every portal query is pinned to the one vendor linked to that login.
 
+</details>
+
 ---
 
 ## 10. API reference
+
+<details>
+<summary><b>Show all endpoints</b></summary>
 
 Base path `/api/v1`. Interactive docs at `/api/docs`. Lists are paginated (`limit`, `offset`) and return `{items, total, limit, offset}`. Send `Authorization: Bearer <access_token>`.
 
@@ -486,9 +525,14 @@ Base path `/api/v1`. Interactive docs at `/api/docs`. Lists are paginated (`limi
 ### Alert kinds
 `doc_expired`, `doc_expiring`, `no_response`, `low_health`, `inactive`, `task_overdue`, `task_due_soon`, `task_stale`, `task_needs_human`
 
+</details>
+
 ---
 
 ## 11. Data model
+
+<details>
+<summary><b>Show entity diagram and task statuses</b></summary>
 
 ```mermaid
 erDiagram
@@ -516,6 +560,8 @@ erDiagram
 Every business table carries `org_id`. Migrations: `0001` foundation, `0002` vendors / messaging / alerts, `0003` tasks / offers / calls / task alerts, `0004` properties / property-linked work orders.
 
 **Task statuses:** `open` → `offered` → (`pending_approval`) → `assigned` → `in_progress` → `pending_review` → `completed` (or `cancelled`). A task with `attention_reason` set needs a person.
+
+</details>
 
 ---
 
