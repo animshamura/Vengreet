@@ -57,12 +57,14 @@ Versioned under `/api/v1`; OpenAPI at `/api/docs`. Phase 1: auth, organizations,
 ## Vendor messaging (implemented)
 Tables: `vendors`, `vendor_documents`, `vendor_events`, `messages`, `monitor_alerts` (all carry `org_id`; migration 0002).
 - One thread per vendor. Outbound goes through a channel adapter (`services/messaging.py`): `portal` (in-app), `smtp`
-  (when `SMTP_HOST` is set), `console` (dev only; logs, sends nothing). **In production an unconfigured channel records
-  the message as `failed`** rather than pretending it was delivered. SMS has no provider yet: add an adapter in `get_adapter`.
+  (when `SMTP_HOST` is set), `twilio` (when Twilio credentials and sender number are configured), or `console` (dev only;
+  logs, sends nothing). **In production an unconfigured channel records the message as `failed`** rather than pretending
+  it was delivered.
 - Guardrails (deterministic): vendor opt-out per channel (a `STOP` reply sets it), per-vendor daily cap (429),
   terminated/deleted vendors not contactable, subject lines reject CR/LF (header injection).
-- Inbound (portal post or webhook) is stored as data and never interpreted. Webhook: shared secret (constant-time compare),
-  sender matched to exactly one vendor within the named org (ambiguous/unknown => not stored), `external_id` dedupes retries.
+- Inbound (portal post or provider webhook) is stored as data and never interpreted. The generic JSON webhook uses a shared
+  secret and exact org/vendor matching. Twilio SMS uses a signed form callback, `MessageSid` deduplication, and optional
+  `org_slug` routing; without `org_slug`, the sender must match exactly one vendor across the database.
 - Message bodies are not copied into the audit log (only ids/channel/provider).
 - Vendor role: `portal:use` only; every portal query is pinned to the vendor whose `portal_user_id` is the caller.
 
@@ -90,9 +92,9 @@ vendor reply with one of six intents (`services/intent.py`); the label is valida
 - **Replies are routed, never trusted**: match by `Ref` code or the single open offer/task; two open offers with no ref, mixed
   signals ("sure but I can't"), negated completion ("not done yet") => flagged for a human, nothing changes. A vendor can only
   *claim* completion (`pending_review`); a person completes it.
-- **Voice**: adapter interface with `console` (dev) and `none` (production until a provider is registered in `services/voice.py`).
-  Enforced regardless of provider: policy switch, per-vendor opt-out ("stop calling" sets it), calling hours in the org timezone
-  (Mon-Sat), daily cap, mandatory AI disclosure line in every script, call results only via authenticated webhook, and only the
-  vendor's own transcript lines are read as their answer.
+- **Voice**: adapter interface with `twilio` (live), `console` (dev), and `none` (production without credentials). Twilio calls
+  use signed TwiML, speech gathering, status callbacks, and machine-detection callbacks. Enforced regardless of provider:
+  policy switch, per-vendor opt-out ("stop calling" sets it), calling hours in the org timezone (Mon-Sat), daily cap,
+  mandatory AI disclosure line in every script, and only vendor speech is read as the answer.
 - **Task monitoring** (`services/task_monitor.py`, runs inside the monitoring pass): expire offers + re-dispatch, status check-ins on
   stale agent-managed tasks (capped), alerts `task_overdue`, `task_due_soon`, `task_stale`, `task_needs_human`. It never reassigns or cancels.

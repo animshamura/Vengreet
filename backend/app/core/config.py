@@ -28,6 +28,14 @@ class Settings(BaseSettings):
     smtp_from: str = ""
     smtp_starttls: bool = True
 
+    # Twilio SMS and voice. The public base URL must be HTTPS and exactly match
+    # the URL Twilio called, because request signatures are URL-sensitive.
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_sms_from: str = ""
+    twilio_voice_from: str = ""
+    twilio_webhook_base_url: str = ""
+
     max_calls_per_vendor_per_day: int = 3
 
     # Optional LLM for reading replies the rules can't (labels only; never takes actions)

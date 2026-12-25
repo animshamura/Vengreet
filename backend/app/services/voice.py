@@ -1,9 +1,8 @@
 """AI voice calls to vendors.
 
-Provider integration is a stub: `ConsoleVoice` (dev, places nothing) and `UnconfiguredVoice` (production
-until a real provider adapter is registered in `get_voice_adapter`). The rules around calling are real and tested:
-policy switch, consent (voice opt-out), calling hours in the org's timezone, daily cap, and a mandatory AI
-disclosure at the start of every script.
+Twilio voice is used when credentials are configured. Console and unconfigured adapters remain for development
+and production safety. The rules around calling are deterministic: policy switch, consent (voice opt-out),
+calling hours in the org's timezone, daily cap, and a mandatory AI disclosure at the start of every script.
 """
 import logging
 from datetime import datetime, timedelta
@@ -11,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from twilio.rest import Client
 
 from app.core.config import settings
 from app.core.time import utcnow
@@ -29,6 +29,28 @@ class ConsoleVoice:
         return None
 
 
+class TwilioVoice:
+    name = "twilio"
+
+    def place(self, vendor: Vendor, call: Call) -> str:
+        if not (settings.twilio_account_sid and settings.twilio_auth_token and
+                settings.twilio_voice_from and settings.twilio_webhook_base_url):
+            raise RuntimeError("Twilio voice is not configured")
+        base = settings.twilio_webhook_base_url.rstrip("/")
+        call_id = call.id
+        result = get_twilio_client().calls.create(
+            to=vendor.phone,
+            from_=settings.twilio_voice_from,
+            url=f"{base}/api/v1/webhooks/twilio/voice?call_id={call_id}",
+            method="POST",
+            status_callback=f"{base}/api/v1/webhooks/twilio/call-status?call_id={call_id}",
+            status_callback_method="POST",
+            machine_detection="Enable",
+            machine_detection_callback=f"{base}/api/v1/webhooks/twilio/machine-detection?call_id={call_id}",
+        )
+        return result.sid
+
+
 class UnconfiguredVoice:
     name = "none"
 
@@ -37,8 +59,13 @@ class UnconfiguredVoice:
 
 
 def get_voice_adapter():
-    # Register a real provider (Twilio, Vonage, ...) here. It must call POST /webhooks/call-result when done.
+    if settings.twilio_account_sid and settings.twilio_auth_token:
+        return TwilioVoice()
     return ConsoleVoice() if settings.environment != "production" else UnconfiguredVoice()
+
+
+def get_twilio_client() -> Client:
+    return Client(settings.twilio_account_sid, settings.twilio_auth_token)
 
 
 def disclosure(org_name: str) -> str:
@@ -84,7 +111,7 @@ def place_call(db: Session, *, vendor: Vendor, org_name: str, task_id: str | Non
     try:
         db.add(call)
         db.flush()
-        adapter.place(vendor, call)
+        call.provider_call_id = adapter.place(vendor, call)
     except Exception as e:
         call.status, call.error = "failed", (str(e) or "Call failed")[:300]
     audit.record(db, org_id=vendor.org_id, actor_id=actor_id, actor_type=actor_type, action=f"call.{call.status}",

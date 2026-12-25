@@ -13,6 +13,7 @@ from email.message import EmailMessage
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from twilio.rest import Client
 
 from app.core.config import settings
 from app.core.time import aware, utcnow
@@ -66,6 +67,25 @@ class SmtpAdapter:
         return em["Message-ID"]
 
 
+class TwilioSmsAdapter:
+    name = "twilio"
+
+    def send(self, vendor: Vendor, msg: Message) -> str:
+        if not (settings.twilio_account_sid and settings.twilio_auth_token and
+                settings.twilio_sms_from and settings.twilio_webhook_base_url):
+            raise ChannelNotConfigured("Twilio SMS is not configured")
+        callback = settings.twilio_webhook_base_url.rstrip("/") + "/api/v1/webhooks/twilio/message-status"
+        result = get_twilio_client().messages.create(
+            to=vendor.phone,
+            from_=settings.twilio_sms_from,
+            body=msg.body,
+            status_callback=callback,
+            status_callback_method="POST",
+            status_callback_event=["sent", "failed", "delivered", "undelivered"],
+        )
+        return result.sid
+
+
 class ConsoleAdapter:
     """Dev/test stand-in: logs instead of delivering. Never used in production."""
     name = "console"
@@ -90,9 +110,15 @@ def get_adapter(channel: str):
         return PortalAdapter()
     if channel == "email" and settings.smtp_host:
         return SmtpAdapter()
+    if channel == "sms" and settings.twilio_account_sid and settings.twilio_auth_token:
+        return TwilioSmsAdapter()
     if settings.environment != "production":
         return ConsoleAdapter()
-    return UnconfiguredAdapter(channel)  # SMS needs a provider adapter registered here
+    return UnconfiguredAdapter(channel)
+
+
+def get_twilio_client() -> Client:
+    return Client(settings.twilio_account_sid, settings.twilio_auth_token)
 
 
 # ---- outbound -------------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import select
@@ -6,6 +7,8 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.time import utcnow
 from app.models import Message, MonitorAlert
+from app.api.v1 import webhooks
+from app.services import messaging
 from tests.conftest import PW
 
 V = "/api/v1/vendors"
@@ -107,6 +110,32 @@ def test_unconfigured_channel_in_production_records_failure(client, login, vendo
     assert r.json()["status"] == "failed" and r.json()["requires_reply"] is False
 
 
+def test_twilio_sms_outbound_and_status_callback(client, login, vendor, monkeypatch):
+    monkeypatch.setattr(settings, "twilio_account_sid", "AC123")
+    monkeypatch.setattr(settings, "twilio_auth_token", "token")
+    monkeypatch.setattr(settings, "twilio_sms_from", "+15550000000")
+    monkeypatch.setattr(settings, "twilio_webhook_base_url", "https://vengreet.example")
+
+    class Messages:
+        def create(self, **kwargs):
+            assert kwargs["to"] == "+15550102000"
+            assert kwargs["status_callback"].endswith("/api/v1/webhooks/twilio/message-status")
+            return SimpleNamespace(sid="SM123")
+
+    monkeypatch.setattr(messaging, "get_twilio_client",
+                        lambda: SimpleNamespace(messages=Messages()))
+    r = client.post(f"{V}/{vendor['id']}/messages", json={"channel": "sms", "body": "Hello"},
+                    headers=hdr(login))
+    assert r.status_code == 201
+    assert r.json()["provider"] == "twilio" and r.json()["status"] == "sent"
+
+    monkeypatch.setattr(webhooks, "_validate_twilio", lambda *a, **k: None)
+    status = client.post("/api/v1/webhooks/twilio/message-status",
+                         data={"MessageSid": "SM123", "MessageStatus": "delivered"})
+    assert status.status_code == 202
+    assert client.get(f"{V}/{vendor['id']}/messages", headers=hdr(login)).json()["items"][0]["status"] == "delivered"
+
+
 # ---------------- inbound webhook ----------------
 WH = "/api/v1/webhooks/inbound-message"
 
@@ -134,6 +163,16 @@ def test_webhook_auth_match_and_dedupe(client, login, vendor, monkeypatch):
     mid = inbox["items"][0]["id"]
     assert client.post(f"/api/v1/messages/{mid}/read", headers=hdr(login)).json()["read_at"]
     assert client.get("/api/v1/messages?unread=true", headers=hdr(login)).json()["total"] == 0
+
+
+def test_twilio_sms_inbound_uses_signed_payload(client, login, vendor, monkeypatch):
+    monkeypatch.setattr(webhooks, "_validate_twilio", lambda *a, **k: None)
+    r = client.post("/api/v1/webhooks/twilio/inbound?org_slug=acme",
+                    data={"From": "+1 (555) 010-2000", "Body": "Yes, I can do it",
+                          "MessageSid": "SM-INBOUND"})
+    assert r.status_code == 202
+    items = client.get(f"{V}/{vendor['id']}/messages", headers=hdr(login)).json()["items"]
+    assert items[0]["channel"] == "sms" and items[0]["body"] == "Yes, I can do it"
 
 
 def test_webhook_unknown_sender_and_org_isolation(client, vendor, monkeypatch):

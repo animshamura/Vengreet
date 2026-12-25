@@ -86,6 +86,8 @@ class Call(Base):
     script: Mapped[str] = mapped_column(Text, nullable=False)
     transcript: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     provider: Mapped[str | None] = mapped_column(String(30))
+    provider_call_id: Mapped[str | None] = mapped_column(String(100), unique=True)
+    provider_status: Mapped[str | None] = mapped_column(String(30))
     error: Mapped[str | None] = mapped_column(String(300))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

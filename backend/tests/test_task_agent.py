@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import select
@@ -6,6 +7,7 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.time import utcnow
 from app.models import Call, Message, Task, TaskOffer, VendorEvent
+from app.api.v1 import webhooks
 from app.services import intent, voice
 from tests.conftest import PW
 
@@ -502,6 +504,71 @@ def test_urgent_task_places_disclosed_call(env, calling_ok):
         script = db.scalar(select(Call)).script
     assert script.startswith("Hello, this is an automated AI assistant") and "stop calling" in script
     assert a["id"] == calls[0]["vendor_id"]
+
+
+def test_twilio_voice_places_call_and_processes_speech(env, calling_ok, monkeypatch):
+    monkeypatch.setattr(settings, "twilio_account_sid", "AC123")
+    monkeypatch.setattr(settings, "twilio_auth_token", "token")
+    monkeypatch.setattr(settings, "twilio_voice_from", "+15550000000")
+    monkeypatch.setattr(settings, "twilio_webhook_base_url", "https://vengreet.example")
+
+    class Calls:
+        def create(self, **kwargs):
+            assert kwargs["to"] == "+15550001111"
+            assert kwargs["url"].endswith("/api/v1/webhooks/twilio/voice?call_id=" + kwargs["url"].split("=")[-1])
+            return SimpleNamespace(sid="CA123")
+
+    monkeypatch.setattr(voice, "get_twilio_client",
+                        lambda: SimpleNamespace(calls=Calls()))
+    monkeypatch.setattr(voice, "get_voice_adapter", lambda: voice.TwilioVoice())
+    monkeypatch.setattr(webhooks, "_validate_twilio", lambda *a, **k: None)
+
+    env.policy(voice_enabled=True)
+    a = env.vendor("Alpha", phone="+15550001111")
+    t = env.task(priority="urgent", budget_cents=50000)
+    with env.Session() as db:
+        call = db.scalar(select(Call))
+        call_id = call.id
+        assert call.provider == "twilio"
+        assert call.provider_call_id == "CA123"
+
+    twiml = env.c.post(f"/api/v1/webhooks/twilio/voice?call_id={call_id}",
+                       data={"CallSid": "CA123"})
+    assert twiml.status_code == 200 and "<Gather" in twiml.text
+
+    result = env.c.post(f"/api/v1/webhooks/twilio/voice-result?call_id={call_id}",
+                        data={"CallSid": "CA123", "SpeechResult": "Yes, I can do it for $300"})
+    assert result.status_code == 202
+    assert env.detail(t["id"])["task"]["status"] == "pending_approval"
+    assert env.detail(t["id"])["offers"][0]["price_cents"] == 30000
+
+
+def test_twilio_voice_no_speech_moves_to_next_vendor(env, calling_ok, monkeypatch):
+    monkeypatch.setattr(settings, "twilio_account_sid", "AC123")
+    monkeypatch.setattr(settings, "twilio_auth_token", "token")
+    monkeypatch.setattr(settings, "twilio_voice_from", "+15550000000")
+    monkeypatch.setattr(settings, "twilio_webhook_base_url", "https://vengreet.example")
+
+    class Calls:
+        def create(self, **kwargs):
+            return SimpleNamespace(sid="CA-NO-ANSWER")
+
+    monkeypatch.setattr(voice, "get_twilio_client",
+                        lambda: SimpleNamespace(calls=Calls()))
+    monkeypatch.setattr(voice, "get_voice_adapter", lambda: voice.TwilioVoice())
+    monkeypatch.setattr(webhooks, "_validate_twilio", lambda *a, **k: None)
+
+    env.policy(voice_enabled=True)
+    env.vendor("Alpha", phone="+15550001111")
+    env.vendor("Bravo")
+    t = env.task(priority="urgent")
+    with env.Session() as db:
+        call_id = db.scalar(select(Call)).id
+
+    r = env.c.post(f"/api/v1/webhooks/twilio/voice-result?call_id={call_id}",
+                   data={"CallSid": "CA-NO-ANSWER"})
+    assert r.status_code == 202
+    assert [o["status"] for o in env.detail(t["id"])["offers"]] == ["no_contact", "sent"]
 
 
 def test_voice_falls_back_to_message_outside_hours_or_after_optout(env, monkeypatch):
