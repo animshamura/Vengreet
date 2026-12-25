@@ -4,7 +4,7 @@
 
 It is built around one principle: **the AI acts only inside limits that people set, and every decision is explained and audited.**
 
-> **Status:** backend only (FastAPI). No frontend yet. Real SMS and voice-call providers are not wired in (see [Known limitations](#13-known-limitations--roadmap)).
+> **Status:** FastAPI backend plus React operations console. Real SMS and voice-call providers are not wired in (see [Known limitations](#13-known-limitations--roadmap)).
 
 ---
 
@@ -53,6 +53,12 @@ Companies that rely on many outside vendors (plumbers, electricians, couriers, c
 - Strict tenant isolation (cross-tenant lookups return `404`, never `403`)
 - Hash-chained, append-only audit log with a verification endpoint
 
+### Real-estate work operations
+- Property registry with address, occupancy, property type, access notes and inspection date
+- Property-linked preservation and maintenance work orders
+- AI dispatch, vendor eligibility, one-at-a-time offers, policy-limited assignment and human approval
+- Operations dashboard for active jobs, attention queue, property coverage and vendor capacity
+
 ### Vendors and communication
 - Vendor registry: contact details, category, status, preferred channel, opt-outs
 - Compliance documents with expiry dates; performance events (on-time, late, quality pass/fail, complaint)
@@ -85,13 +91,14 @@ Vengreet is a **modular monolith**: one FastAPI service, one relational database
 ```mermaid
 flowchart LR
   subgraph Clients
-    S["Staff and admins<br/>(API clients, future web UI)"]
+    S["Staff and admins<br/>(React operations console)"]
     VP["Vendor portal user"]
     EXT["Email / SMS / voice provider"]
   end
 
   subgraph API["FastAPI  /api/v1"]
     AUTH["auth, users, orgs"]
+    PROP["properties"]
     VEN["vendors, documents, events"]
     MSG["messages, portal"]
     TSK["tasks, automation policy, calls"]
@@ -203,7 +210,8 @@ Calls are used for urgent tasks (or vendors who prefer voice) **only if** voice 
 | Auth | PyJWT (HS256), bcrypt |
 | Email | stdlib `smtplib` (SMTP) |
 | Optional LLM | Anthropic API, used only to label replies |
-| Containers | Docker, Docker Compose (Postgres + Redis + API) |
+| Frontend | React 19, TypeScript, Vite |
+| Containers | Docker, Docker Compose (Postgres + Redis + API + Nginx frontend) |
 | Tests | pytest, httpx / FastAPI TestClient |
 
 Redis is provisioned in `docker-compose.yml` for future use (shared rate limits, background workers). The current code does not require it.
@@ -223,21 +231,24 @@ vengreet/
 ├── scripts/
 │   ├── create_superadmin.py     # bootstrap the first platform admin
 │   └── run_monitor.py           # one monitoring pass (for cron)
+├── frontend/
+│   ├── src/                     # React operations console
+│   └── Dockerfile / nginx.conf
 └── backend/
     ├── Dockerfile
     ├── alembic.ini
     ├── requirements.txt / requirements-dev.txt
-    ├── migrations/versions/     # 0001 foundation, 0002 vendors+messaging, 0003 tasks+agent
-    ├── tests/                   # 109 tests
+    ├── migrations/versions/     # 0001 foundation through 0004 property work orders
+    ├── tests/                   # 110 tests
     └── app/
         ├── main.py              # app factory, routers, monitoring scheduler
         ├── api/
         │   ├── deps.py          # auth, permission and tenant helpers
-        │   └── v1/              # auth, users, organizations, audit_logs, vendors,
+        │   └── v1/              # auth, users, organizations, properties, vendors,
         │                        # messages, portal, webhooks, monitoring, tasks
         ├── core/                # config, db, security, permissions, ratelimit
-        ├── models/              # organization, user, audit, vendor, communication, task, alert
-        ├── schemas/             # common, vendors, tasks
+        ├── models/              # organization, property, vendor, task, communication, audit, alert
+        ├── schemas/             # common, properties, vendors, tasks
         └── services/
             ├── audit.py         # hash-chained audit log
             ├── messaging.py     # channel adapters, opt-out, caps, inbound handling
@@ -258,8 +269,17 @@ vengreet/
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -q          # 109 passed
+pytest -q          # 110 passed
 ```
+
+### Run the operations console
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The Vite server runs on `http://localhost:5173` and proxies `/api` to the backend at `http://localhost:8000`.
 
 ### Run with Docker
 ```bash
@@ -267,7 +287,7 @@ cp .env.example .env
 # set a strong secret:  python -c "import secrets;print(secrets.token_urlsafe(48))"  -> JWT_SECRET
 docker compose up --build        # migrations run automatically on start
 ```
-API docs (Swagger UI): <http://localhost:8000/api/docs>
+API docs (Swagger UI): <http://localhost:8000/api/docs>. The React console is available at <http://localhost:3000> from Docker Compose.
 
 ### Create the first super admin
 ```bash
@@ -282,9 +302,11 @@ python scripts/create_superadmin.py you@company.com "Your Name"
 2. POST /api/v1/organizations                   creates a company and its first company admin
 3. Log in as the company admin, then:
    PUT  /api/v1/automation/policy               set limits (auto_assign, max_auto_budget_cents, ...)
+   POST /api/v1/properties                     add a property
    POST /api/v1/vendors                         add vendors (category must match task categories)
    POST /api/v1/vendors/{id}/portal-user        give a vendor a portal login (optional)
-4. POST /api/v1/tasks  {"title": "...", "category": "plumbing", "budget_cents": 50000,
+4. POST /api/v1/tasks  {"title": "...", "property_id": "...", "work_order_type": "maintenance",
+                        "category": "plumbing", "budget_cents": 50000,
                         "agent_managed": true}   the agent starts contacting vendors immediately
 5. GET  /api/v1/tasks/{id}                       watch the timeline and monitor block
 6. GET  /api/v1/monitoring/alerts                see what needs a person
@@ -385,6 +407,12 @@ Base path `/api/v1`. Interactive docs at `/api/docs`. Lists are paginated (`limi
 | `POST/GET /vendors/{id}/events` | Record / list performance events |
 | `GET /vendors/{id}/scorecard` | Explainable health score |
 
+### Properties
+| Method & path | Purpose |
+|---|---|
+| `POST/GET /properties` | Create properties and list/search by address, city or postal code |
+| `GET/PATCH /properties/{id}` | Read or update property, occupancy, access and inspection details |
+
 ### Talking to vendors
 | Method & path | Purpose |
 |---|---|
@@ -398,7 +426,7 @@ Base path `/api/v1`. Interactive docs at `/api/docs`. Lists are paginated (`limi
 ### Tasks and the agent
 | Method & path | Purpose |
 |---|---|
-| `POST/GET /tasks`; `GET/PATCH /tasks/{id}` | Create (optionally `agent_managed`), list, inspect (task + offers + monitor + timeline) |
+| `POST/GET /tasks`; `GET/PATCH /tasks/{id}` | Create property-linked preservation/maintenance work orders, list, inspect (task + offers + monitor + timeline) |
 | `GET /tasks/{id}/candidates` | Dry run: ranked vendors and exclusions with reasons |
 | `POST /tasks/{id}/dispatch` | Ask the agent to contact the next vendor |
 | `POST /tasks/{id}/assign` | Assign a vendor manually (compliance gate still applies) |
@@ -435,6 +463,7 @@ Base path `/api/v1`. Interactive docs at `/api/docs`. Lists are paginated (`limi
 erDiagram
   ORGANIZATIONS ||--o{ USERS : has
   ORGANIZATIONS ||--o{ VENDORS : owns
+  ORGANIZATIONS ||--o{ PROPERTIES : owns
   ORGANIZATIONS ||--o{ TASKS : owns
   ORGANIZATIONS ||--o{ AUDIT_LOGS : "hash chain per org"
   USERS ||--o{ REFRESH_TOKENS : owns
@@ -445,6 +474,7 @@ erDiagram
   VENDORS ||--o{ CALLS : receives
   VENDORS ||--o{ TASK_OFFERS : "is offered"
   VENDORS ||--o{ MONITOR_ALERTS : about
+  PROPERTIES ||--o{ TASKS : "has work orders"
   TASKS ||--o{ TASK_OFFERS : has
   TASKS ||--o{ TASK_EVENTS : timeline
   TASKS ||--o{ CALLS : about
@@ -452,7 +482,7 @@ erDiagram
   TASKS }o--o| VENDORS : "assigned to"
 ```
 
-Every business table carries `org_id`. Migrations: `0001` foundation, `0002` vendors / messaging / alerts, `0003` tasks / offers / calls / task alerts.
+Every business table carries `org_id`. Migrations: `0001` foundation, `0002` vendors / messaging / alerts, `0003` tasks / offers / calls / task alerts, `0004` properties / property-linked work orders.
 
 **Task statuses:** `open` → `offered` → (`pending_approval`) → `assigned` → `in_progress` → `pending_review` → `completed` (or `cancelled`). A task with `attention_reason` set needs a person.
 
@@ -478,20 +508,25 @@ Every business table carries `org_id`. Migrations: `0001` foundation, `0002` ven
 - **SMS has no provider.** Email works over SMTP but has only been tested with the dev console adapter.
 - **Inbound relay:** the webhook expects a simple JSON payload; a small adapter from your email/SMS provider's format is still needed.
 - **LLM reply reader** is implemented but only tested with a fake classifier; it has never been run against the live API. The agent works without it.
-- **Not tested on PostgreSQL / Docker** (tests and migrations ran on SQLite).
+- **PostgreSQL and Docker have not been exercised in this environment.** Backend tests and migration upgrade/checks ran on SQLite.
 - In-memory rate limiter and in-process scheduler are per-process; use Redis / cron for multi-worker deployments.
-- No document file upload (metadata and expiry date only) and no frontend.
+- No document file upload (metadata and expiry date only).
 
-**Roadmap ideas:** price negotiation within limits, parallel offers, human-approved reassignment of overdue tasks, quotes/invoices/payments, QC inspections, compliance policy Q&A, Postgres row-level security, a web UI.
+**Roadmap ideas:** price negotiation within limits, parallel offers, human-approved reassignment of overdue tasks, quotes/invoices/payments, QC inspections, compliance policy Q&A, Postgres row-level security and deeper frontend workflows.
 
 ---
 
 ## 14. Testing
 
 ```bash
-cd backend && pytest -q
+cd backend
+pytest -q
+
+cd ../frontend
+npm install
+npm run build
 ```
-109 tests, no external services needed (in-memory SQLite). Coverage highlights: authentication and token rotation, role permissions, tenant isolation on every vendor/task/alert endpoint, audit-chain integrity, messaging guardrails (opt-out, caps, header injection, production failure recording), webhook security and de-duplication, vendor scorecards and alert lifecycle, reply understanding (including negations and mixed signals), every auto-assign limit, the compliance hard gate, offer expiry and re-dispatch, check-ins, voice rules, and prompt-injection attempts.
+110 backend tests run without external services using in-memory SQLite. Coverage highlights: authentication and token rotation, role permissions, tenant isolation on every vendor/task/alert endpoint, property-linked work orders, audit-chain integrity, messaging guardrails (opt-out, caps, header injection, production failure recording), webhook security and de-duplication, vendor scorecards and alert lifecycle, reply understanding (including negations and mixed signals), every auto-assign limit, the compliance hard gate, offer expiry and re-dispatch, check-ins, voice rules, and prompt-injection attempts. The React console is type-checked and production-built with Vite.
 
 ---
 

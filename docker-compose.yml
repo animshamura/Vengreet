@@ -15,5 +15,9 @@ services:
       DATABASE_URL: postgresql+psycopg://vengreet:vengreet@db:5432/vengreet
     depends_on: { db: { condition: service_healthy } }
     ports: ["8000:8000"]
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["3000:80"]
 volumes:
   pgdata:

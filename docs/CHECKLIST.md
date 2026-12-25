@@ -7,7 +7,7 @@
 - [x] RBAC (9 roles, permission matrix) + tenant isolation + tests
 - [x] Hash-chained immutable audit log + verify endpoint
 - [x] Docker/Compose, .env.example, super-admin bootstrap script
-- [ ] Frontend (Next.js/Tailwind/shadcn) scaffold — NOT done in this pass
+- [x] React/Vite operations console: login, overview, properties, work orders and vendors
 - [ ] Migration verified against Postgres — NOT run (no Postgres in my sandbox); only SQLite
 - [ ] Docker build not executed in my sandbox
 ## Added after Phase 1: vendors, vendor communication, vendor monitoring
@@ -20,6 +20,7 @@
 - [ ] Vendor document file upload (only metadata + expiry date today); document-upload via portal
 - [x] AI dispatch agent: ranking, outreach, accept/decline handling, policy-limited auto-assign, approvals, task timeline (migration 0003; 56 new tests, 109 total)
 - [x] Task monitoring: offer expiry + re-dispatch, check-ins, 4 task alert kinds
+- [x] Real-estate property registry and property-linked preservation/maintenance work orders
 - [ ] **Voice calls: guardrails built and tested, but NO real telephony provider is wired** (console stub only). Needs a provider adapter that posts results to /webhooks/call-result, plus a voice-AI that actually converses
 - [ ] LLM reply classifier (`ANTHROPIC_API_KEY`) is implemented behind a validated interface but only tested with a fake; never run against the live API
 - [ ] Negotiation/counter-offers, multi-vendor parallel offers, re-assignment of overdue tasks (deliberately human-only for now)

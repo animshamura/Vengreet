@@ -162,6 +162,21 @@ def test_agent_managed_task_contacts_best_vendor_immediately(env):
     assert "budget" not in msgs[0]["body"].lower()  # never reveal our ceiling to the vendor
 
 
+def test_property_linked_work_order(env):
+    r = env.c.post("/api/v1/properties", json={
+        "address": "123 Main St", "city": "Dallas", "state": "TX", "postal_code": "75201",
+        "occupancy_status": "vacant",
+    }, headers=env.vm)
+    assert r.status_code == 201, r.text
+    prop = r.json()
+    t = env.task(property_id=prop["id"], work_order_type="preservation")
+    assert t["property_id"] == prop["id"]
+    assert t["work_order_type"] == "preservation"
+    listed = env.c.get(f"/api/v1/tasks?property_id={prop['id']}", headers=env.vm)
+    assert listed.status_code == 200
+    assert listed.json()["items"][0]["id"] == t["id"]
+
+
 def test_non_managed_task_does_nothing_until_asked(env):
     env.vendor("Alpha")
     t = env.task(agent_managed=False)

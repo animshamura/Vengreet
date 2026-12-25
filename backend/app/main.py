@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import audit_logs, auth, messages, monitoring, organizations, portal, tasks, users, vendors, webhooks
+from app.api.v1 import audit_logs, auth, messages, monitoring, organizations, portal, properties, tasks, users, vendors, webhooks
 from app.core.config import settings
 from app.core.db import SessionLocal
 
@@ -44,7 +44,7 @@ def create_app() -> FastAPI:
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","),
                        allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
     for r in (auth.router, organizations.router, users.router, audit_logs.router,
-              vendors.router, messages.router, portal.router, webhooks.router, monitoring.router,
+              vendors.router, properties.router, messages.router, portal.router, webhooks.router, monitoring.router,
               tasks.router, tasks.policy_router, tasks.calls_router):
         app.include_router(r, prefix="/api/v1")
 

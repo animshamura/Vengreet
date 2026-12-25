@@ -8,7 +8,7 @@ from app.api.deps import client_ip, require, tenant_org_id
 from app.core.db import get_db
 from app.core.permissions import Role
 from app.core.time import aware, utcnow
-from app.models import Call, Organization, Task, TaskEvent, TaskOffer, User, Vendor
+from app.models import Call, Organization, Property, Task, TaskEvent, TaskOffer, User, Vendor
 from app.schemas.common import Page
 from app.schemas.tasks import (ApproveIn, AssignIn, CallOut, CompleteIn, OfferOut, PolicyIn, TaskCreate, TaskEventOut,
                                TaskOut, TaskUpdate)
@@ -64,6 +64,10 @@ def create_task(body: TaskCreate, request: Request, actor: User = Depends(requir
     org_id = tenant_org_id(actor, body.org_id)
     if not org_id or not db.get(Organization, org_id):
         raise HTTPException(422, "Valid org_id required")
+    if body.property_id:
+        prop = db.scalar(select(Property).where(Property.id == body.property_id, Property.org_id == org_id))
+        if not prop:
+            raise HTTPException(422, "Valid property_id required")
     t = Task(org_id=org_id, created_by=actor.id, **body.model_dump(exclude={"org_id"}))
     db.add(t)
     db.flush()
@@ -76,7 +80,8 @@ def create_task(body: TaskCreate, request: Request, actor: User = Depends(requir
 
 
 @router.get("", response_model=Page)
-def list_tasks(status: str | None = None, vendor_id: str | None = None, needs_attention: bool = False,
+def list_tasks(status: str | None = None, vendor_id: str | None = None, property_id: str | None = None,
+               needs_attention: bool = False,
                org_id: str | None = None, limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
                actor: User = Depends(require("workorder:read")), db: Session = Depends(get_db)):
     stmt = select(Task)
@@ -87,6 +92,8 @@ def list_tasks(status: str | None = None, vendor_id: str | None = None, needs_at
         stmt = stmt.where(Task.status == status)
     if vendor_id:
         stmt = stmt.where(Task.assigned_vendor_id == vendor_id)
+    if property_id:
+        stmt = stmt.where(Task.property_id == property_id)
     if needs_attention:
         stmt = stmt.where(Task.attention_reason.is_not(None))
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
@@ -112,6 +119,11 @@ def update_task(task_id: str, body: TaskUpdate, request: Request, actor: User = 
     if t.status in ("completed", "cancelled"):
         raise HTTPException(409, f"Task is {t.status}")
     changes = body.model_dump(exclude_unset=True)
+    if "property_id" in changes and changes["property_id"]:
+        prop = db.scalar(select(Property).where(Property.id == changes["property_id"],
+                                                Property.org_id == t.org_id))
+        if not prop:
+            raise HTTPException(422, "Valid property_id required")
     for k, v in changes.items():
         setattr(t, k, v)
     dispatch.log_event(db, t, "updated", "Task updated: " + ", ".join(sorted(changes)), "user", actor.id,

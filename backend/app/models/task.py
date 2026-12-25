@@ -17,9 +17,11 @@ class Task(Base, TimestampMixin):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     org_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True, nullable=False)
+    property_id: Mapped[str | None] = mapped_column(ForeignKey("properties.id"), index=True)
     title: Mapped[str] = mapped_column(String(300), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     category: Mapped[str | None] = mapped_column(String(100))
+    work_order_type: Mapped[str] = mapped_column(String(20), default="maintenance", nullable=False)
     priority: Mapped[str] = mapped_column(String(10), default="normal", nullable=False)  # normal | urgent
     status: Mapped[str] = mapped_column(String(20), default="open", nullable=False, index=True)
     due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
