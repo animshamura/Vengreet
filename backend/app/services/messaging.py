@@ -80,8 +80,6 @@ class TwilioSmsAdapter:
             from_=settings.twilio_sms_from,
             body=msg.body,
             status_callback=callback,
-            status_callback_method="POST",
-            status_callback_event=["sent", "failed", "delivered", "undelivered"],
         )
         return result.sid
 

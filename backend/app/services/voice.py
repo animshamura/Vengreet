@@ -46,7 +46,9 @@ class TwilioVoice:
             status_callback=f"{base}/api/v1/webhooks/twilio/call-status?call_id={call_id}",
             status_callback_method="POST",
             machine_detection="Enable",
-            machine_detection_callback=f"{base}/api/v1/webhooks/twilio/machine-detection?call_id={call_id}",
+            async_amd="true",
+            async_amd_status_callback=f"{base}/api/v1/webhooks/twilio/machine-detection?call_id={call_id}",
+            async_amd_status_callback_method="POST",
         )
         return result.sid
 

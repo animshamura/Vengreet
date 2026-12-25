@@ -243,6 +243,9 @@ async def twilio_call_status(request: Request, call_id: str = Query(...),
             _apply_call_result(db, call, "no_answer")
         elif call.provider_status in ("failed", "canceled"):
             _apply_call_result(db, call, "failed")
+        elif call.provider_status == "completed":
+            # Picked up but never spoke: Twilio skips the speech callback, so close the call here.
+            _apply_call_result(db, call, "no_answer")
     db.commit()
     return _twilio_response(202)
 

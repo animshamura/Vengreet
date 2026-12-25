@@ -1,5 +1,6 @@
 import hashlib
 import json
+from datetime import timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,7 +19,7 @@ def _row(log: AuditLog) -> dict:
     return {
         "org_id": log.org_id, "actor_id": log.actor_id, "actor_type": log.actor_type,
         "action": log.action, "entity_type": log.entity_type, "entity_id": log.entity_id,
-        "details": log.details, "created_at": aware(log.created_at).isoformat(),
+        "details": log.details, "created_at": aware(log.created_at).astimezone(timezone.utc).isoformat(),
     }
 
 
