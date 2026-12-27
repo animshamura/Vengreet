@@ -613,6 +613,95 @@ table tbody tr:hover{
   opacity:.72;
   pointer-events:none;
 }
+.login-grid{
+  position:absolute;
+  inset:-30px;
+  border-radius:50%;
+  opacity:.28;
+  background:
+    linear-gradient(rgba(0,245,212,.16) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,212,.16) 1px,transparent 1px);
+  background-size:24px 24px;
+  mask-image:radial-gradient(circle,#000 0%,transparent 68%);
+  animation:grid-breathe 5s ease-in-out infinite;
+}
+.dispatch-routes{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.route{
+  fill:none;
+  stroke:url(#route-gradient);
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-dasharray:8 12;
+  opacity:.55;
+  animation:route-flow 3.8s linear infinite;
+}
+.route-two{animation-delay:-.8s}
+.route-three{animation-delay:-1.6s}
+.route-four{animation-delay:-2.4s}
+.route-node{
+  fill:#00f5d4;
+  stroke:#080b18;
+  stroke-width:4;
+  filter:drop-shadow(0 0 8px rgba(0,245,212,.9));
+  animation:node-breathe 2.4s ease-in-out infinite;
+}
+.node-b{animation-delay:-.6s;fill:#a78bfa}
+.node-c{animation-delay:-1.2s;fill:#ff3d71}
+.node-d{animation-delay:-1.8s}
+.signal-sweep{
+  position:absolute;
+  width:155px;
+  height:155px;
+  border:1px solid rgba(0,245,212,.35);
+  border-radius:50%;
+  animation:signal-sweep 3.6s ease-out infinite;
+}
+.sweep-two{
+  animation-delay:1.8s;
+}
+.login-signal{
+  animation:core-float 4.2s ease-in-out infinite;
+}
+.login-signal::after{
+  content:"";
+  position:absolute;
+  inset:-18px;
+  border:1px dashed rgba(124,60,255,.35);
+  border-radius:35px;
+  animation:login-spin 12s linear infinite;
+}
+.login-pulse{
+  animation:pulse-travel 3.2s ease-in-out infinite;
+}
+.pulse-b{animation-delay:-1.05s}
+.pulse-c{animation-delay:-2.1s}
+@keyframes route-flow{to{stroke-dashoffset:-80}}
+@keyframes node-breathe{
+  0%,100%{r:4;opacity:.65}
+  50%{r:7;opacity:1}
+}
+@keyframes signal-sweep{
+  0%{transform:scale(.25);opacity:.9}
+  75%,100%{transform:scale(1.65);opacity:0}
+}
+@keyframes core-float{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-9px) rotate(2deg)}
+}
+@keyframes pulse-travel{
+  0%,100%{transform:scale(.7);opacity:.45}
+  50%{transform:scale(1.35);opacity:1}
+}
+@keyframes grid-breathe{
+  0%,100%{transform:scale(.94);opacity:.18}
+  50%{transform:scale(1.04);opacity:.42}
+}
 .login-orbit{
   position:absolute;
   border:1px solid rgba(0,245,212,.22);
@@ -804,4 +893,11 @@ table tbody tr:hover{
   }
   .login-card{padding:34px 28px}
   .login-footer{left:24px;right:24px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .login-grid,.dispatch-routes,.route,.route-node,.signal-sweep,
+  .login-signal,.login-pulse,.login-orbit{
+    animation:none !important;
+  }
 }

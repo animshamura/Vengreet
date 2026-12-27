@@ -75,10 +75,30 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
         <span><i>03</i> Human oversight</span>
       </div>
       <div className="login-visual" aria-hidden="true">
+        <span className="login-grid" />
+        <svg className="dispatch-routes" viewBox="0 0 320 320" focusable="false">
+          <defs>
+            <linearGradient id="route-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#00f5d4" />
+              <stop offset=".55" stopColor="#7c3cff" />
+              <stop offset="1" stopColor="#ff3d71" />
+            </linearGradient>
+          </defs>
+          <path className="route route-one" d="M160 160 C105 90 58 94 34 52" />
+          <path className="route route-two" d="M160 160 C218 94 260 96 286 54" />
+          <path className="route route-three" d="M160 160 C224 197 248 242 286 268" />
+          <path className="route route-four" d="M160 160 C96 199 72 244 34 268" />
+          <circle className="route-node node-a" cx="34" cy="52" r="5" />
+          <circle className="route-node node-b" cx="286" cy="54" r="5" />
+          <circle className="route-node node-c" cx="286" cy="268" r="5" />
+          <circle className="route-node node-d" cx="34" cy="268" r="5" />
+        </svg>
         <span className="login-orbit orbit-a" />
         <span className="login-orbit orbit-b" />
         <span className="login-orbit orbit-c" />
         <span className="login-signal"><BrandMark /></span>
+        <span className="signal-sweep sweep-one" />
+        <span className="signal-sweep sweep-two" />
         <span className="login-pulse pulse-a" />
         <span className="login-pulse pulse-b" />
         <span className="login-pulse pulse-c" />
