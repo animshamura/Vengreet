@@ -1554,9 +1554,7 @@ table tbody tr:hover{
   min-height:100vh;
   overflow:hidden;
   padding:0;
-  background:
-    radial-gradient(circle at 100% 0,rgba(210,168,95,.16),transparent 34%),
-    linear-gradient(145deg,#7a2038,#6e182d 58%,#4b1224);
+  background:#6e182d;
 }
 .login-brand{
   position:relative;
@@ -1958,9 +1956,7 @@ table tbody tr:hover{
     height:auto;
     overflow:visible;
     padding:28px 24px 72px;
-    background:
-      radial-gradient(circle at 100% 0,rgba(210,168,95,.16),transparent 34%),
-      linear-gradient(145deg,#7a2038,#6e182d 58%,#4b1224);
+    background:#6e182d;
   }
 
   .login-mobile-brand{
