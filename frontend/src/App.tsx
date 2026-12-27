@@ -7,13 +7,15 @@ type Property = { id: string; address: string; city: string; state: string; post
 type Task = { id: string; title: string; status: string; priority: string; work_order_type: string; category: string | null; property_id: string | null; due_at: string | null; attention_reason: string | null; assigned_vendor_id: string | null };
 type Vendor = { id: string; name: string; category: string | null; status: string; email: string | null; phone: string | null };
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
 const api = async <T,>(
   path: string,
   token?: Token,
   init?: RequestInit,
   onRefresh?: (token: Token) => void,
 ): Promise<T> => {
-  const request = (accessToken?: string) => fetch(`/api/v1${path}`, {
+  const request = (accessToken?: string) => fetch(`${API_BASE_URL}/api/v1${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -23,7 +25,7 @@ const api = async <T,>(
   });
   let res = await request(token?.access_token);
   if (res.status === 401 && token?.refresh_token && onRefresh) {
-    const refresh = await fetch("/api/v1/auth/refresh", {
+    const refresh = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: token.refresh_token }),
