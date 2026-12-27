@@ -63,76 +63,53 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
   };
   return <main className="login-shell">
     <section className="login-brand">
-      <div className="login-brand-top"><BrandMark /><span>VENGREET</span></div>
+      <div className="login-brand-top"><BrandMark /><span>VENGREET</span><b>THE PROPERTY EDIT · ISSUE 01</b></div>
       <div className="login-brand-copy">
-        <span className="login-kicker">THE OPERATIONS SIGNAL</span>
-        <h1>Move every<br /><em>vendor job</em><br />forward.</h1>
-        <p>AI-assisted dispatch, clear accountability, and one live view of every property and work order.</p>
-      </div>
-      <div className="login-capabilities">
-        <span><i>01</i> Intelligent dispatch</span>
-        <span><i>02</i> Live task control</span>
-        <span><i>03</i> Human oversight</span>
+        <span className="login-kicker">PROPERTY OPERATIONS, REIMAGINED</span>
+        <h1>Every property.<br /><em>Perfectly</em><br />managed.</h1>
+        <p>Where preservation expertise meets intelligent vendor management.</p>
       </div>
       <div className="login-visual" aria-hidden="true">
-        <div className="dispatch-console">
-          <div className="console-topbar">
-            <span>VENGREET DISPATCH</span>
-            <span className="console-live"><i /> ACTIVE</span>
+        <div className="editorial-cover">
+          <div className="cover-number">01</div>
+          <div className="cover-vertical">THE PROPERTY ISSUE</div>
+          <div className="cover-house">
+            <span className="cover-sun" />
+            <span className="cover-roof" />
+            <span className="cover-wall" />
+            <span className="cover-window window-a" />
+            <span className="cover-window window-b" />
+            <span className="cover-door" />
+            <span className="cover-shadow" />
           </div>
-          <div className="console-stage">
-            <div className="property-card">
-              <div className="property-card-icon">
-                <svg viewBox="0 0 72 72" focusable="false">
-                  <path d="M13 34 36 14l23 20" />
-                  <path d="M19 31v27h34V31M30 58V40h12v18" />
-                  <path className="property-light" d="M24 37h7v7h-7zM41 37h7v7h-7z" />
-                </svg>
-              </div>
-              <small>PROPERTY</small>
-              <strong>148 Cedar Lane</strong>
-              <span>Preservation inspection</span>
-            </div>
-            <div className="dispatch-thread">
-              <span className="thread-line" />
-              <span className="thread-pulse" />
-              <span className="thread-label">MATCHING</span>
-            </div>
-            <div className="vendor-card">
-              <div className="vendor-card-top">
-                <span className="vendor-avatar">RP</span>
-                <span className="vendor-check">✓</span>
-              </div>
-              <small>BEST MATCH</small>
-              <strong>River Plumbing</strong>
-              <span>92% fit · Available now</span>
-              <div className="vendor-meter"><i /></div>
-            </div>
+          <div className="cover-caption">
+            <small>148 CEDAR LANE</small>
+            <strong>Preservation<br />in motion.</strong>
           </div>
-          <div className="console-footer">
-            <span><i className="complete" /> Property verified</span>
-            <span><i className="active" /> Vendor matched</span>
-            <span><i /> Work order ready</span>
+          <div className="cover-status">
+            <span>INSPECTION</span><i />
+            <span>VENDOR MATCH</span><i />
+            <span>MAINTENANCE</span>
           </div>
         </div>
-        <div className="console-note"><span>VENGREET AGENT</span><b>Routing qualified vendor</b></div>
+        <div className="editorial-note"><span>THE VENGREET EDIT</span><b>One property. One clear plan.</b></div>
       </div>
     </section>
     <section className="login-panel">
       <div className="login-mobile-brand"><BrandMark /><span>VENGREET</span></div>
       <form className="login-card" onSubmit={submit}>
         <div className="login-card-heading">
-          <span className="eyebrow">Secure operations access</span>
-          <h2>Welcome back</h2>
-          <p>Sign in to manage your properties, vendors, and work orders.</p>
+          <span className="eyebrow">MEMBERS’ ACCESS · 2026</span>
+          <h2>Welcome to<br />the <em>edit.</em></h2>
+          <p>Enter your credentials to access the Vengreet operations studio.</p>
         </div>
-        <label>Email address<span className="input-wrap"><span className="input-icon">@</span><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" required /></span></label>
-        <label>Password<span className="input-wrap"><span className="input-icon">⌑</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required /></span></label>
+        <label>Email address<span className="input-wrap"><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" required /></span></label>
+        <label>Password<span className="input-wrap"><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required /></span></label>
         {error && <p className="error"><span>!</span>{error}</p>}
-        <button className="primary login-submit" type="submit"><span>Enter workspace</span><b>→</b></button>
-        <div className="login-security"><span>●</span> Protected by encrypted sessions and role-based access</div>
+        <button className="primary login-submit" type="submit"><span>Enter the studio</span><b>→</b></button>
+        <div className="login-security"><span>●</span> Private, encrypted member access</div>
       </form>
-      <div className="login-footer"><span>Vengreet Operations</span><span>AI-assisted · Human-controlled</span></div>
+      <div className="login-footer"><span>VENGREET OPERATIONS</span><span>PROPERTY · VENDOR · CONTROL</span></div>
     </section>
   </main>;
 }
