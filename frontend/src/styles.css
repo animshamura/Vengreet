@@ -1000,6 +1000,13 @@ table tbody tr:hover{
   stroke:none;
   animation:window-light 2.8s ease-in-out infinite;
 }
+.property-building .inspection-sweep{
+  stroke:#00f5d4;
+  stroke-width:2;
+  opacity:.7;
+  filter:url(#property-glow);
+  animation:inspection-sweep 3.2s ease-in-out infinite;
+}
 .dispatch-bead circle{
   fill:#00f5d4;
   stroke:#fff;
@@ -1078,6 +1085,51 @@ table tbody tr:hover{
 .vendor-score span{color:#94a3b8;font-size:8px;text-transform:uppercase}
 .vendor-score-a{right:-18px;top:158px}
 .vendor-score-b{right:24px;bottom:28px;animation-delay:-2s}
+.preservation-stage{
+  position:absolute;
+  z-index:6;
+  left:50%;
+  bottom:-26px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transform:translateX(-50%);
+  padding:9px 12px;
+  border:1px solid rgba(0,245,212,.18);
+  border-radius:999px;
+  background:rgba(8,11,24,.88);
+  box-shadow:0 12px 34px rgba(0,0,0,.25);
+  backdrop-filter:blur(12px);
+}
+.stage-node{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:#94a3b8;
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.stage-node i{
+  display:grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  border:1px solid rgba(148,163,184,.28);
+  border-radius:50%;
+  font-style:normal;
+}
+.stage-active i{color:#080b18;background:#00f5d4;border-color:#00f5d4}
+.stage-match i{color:#fff;background:#7c3cff;border-color:#7c3cff}
+.stage-maintain i{color:#fff;background:#ff3d71;border-color:#ff3d71}
+.stage-line{
+  width:18px;
+  height:1px;
+  background:linear-gradient(90deg,#00f5d4,#7c3cff);
+  animation:stage-line-flow 2.4s ease-in-out infinite;
+}
 @keyframes property-route-flow{to{stroke-dashoffset:-52}}
 @keyframes vendor-match{
   0%,100%{transform:translateY(0);opacity:.72}
@@ -1102,6 +1154,14 @@ table tbody tr:hover{
 @keyframes score-float{
   0%,100%{transform:translateY(0)}
   50%{transform:translateY(-8px)}
+}
+@keyframes inspection-sweep{
+  0%,100%{transform:translateY(-25px);opacity:.15}
+  50%{transform:translateY(30px);opacity:.95}
+}
+@keyframes stage-line-flow{
+  0%,100%{opacity:.35}
+  50%{opacity:1;box-shadow:0 0 8px #00f5d4}
 }
 
 @media(max-width:1180px){

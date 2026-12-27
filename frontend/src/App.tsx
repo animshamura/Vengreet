@@ -76,9 +76,9 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
       </div>
       <div className="login-visual" aria-hidden="true">
         <div className="property-map">
-          <span className="map-label label-property">PROPERTY</span>
-          <span className="map-label label-vendor">VENDOR MATCH</span>
-          <span className="map-label label-work">WORK ORDER</span>
+          <span className="map-label label-property">PRESERVE</span>
+          <span className="map-label label-vendor">MATCH</span>
+          <span className="map-label label-work">MAINTAIN</span>
           <svg className="property-network" viewBox="0 0 420 420" focusable="false">
           <defs>
             <linearGradient id="property-route" x1="0" y1="0" x2="1" y2="1">
@@ -101,25 +101,26 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
           <path className="dispatch-route route-d" d="M210 210 C146 262 108 304 62 348" />
           <g className="vendor-pin pin-a">
             <circle cx="62" cy="82" r="25" />
-            <path d="M52 88V77l10-7 10 7v11M57 88v-7h10v7" />
+            <path d="M50 84h24l-4-10h-16zM54 84v8h16v-8M58 92v-8h8v8" />
           </g>
           <g className="vendor-pin pin-b">
             <circle cx="358" cy="82" r="25" />
-            <path d="M348 88V77l10-7 10 7v11M353 88v-7h10v7" />
+            <path d="M346 84h24l-4-10h-16zM350 84v8h16v-8M354 92v-8h8v8" />
           </g>
           <g className="vendor-pin pin-c">
             <circle cx="358" cy="348" r="25" />
-            <path d="M348 354V343l10-7 10 7v11M353 354v-7h10v7" />
+            <path d="M346 350h24l-4-10h-16zM350 350v8h16v-8M354 358v-8h8v8" />
           </g>
           <g className="vendor-pin pin-d">
             <circle cx="62" cy="348" r="25" />
-            <path d="M52 354V343l10-7 10 7v11M57 354v-7h10v7" />
+            <path d="M50 350h24l-4-10h-16zM54 350v8h16v-8M58 358v-8h8v8" />
           </g>
           <g className="property-building">
             <circle cx="210" cy="210" r="72" />
             <path className="property-roof" d="M170 206 210 171l40 35" />
             <path d="M178 201v50h64v-50M194 251v-29h18v29M202 192h16" />
             <path className="property-window" d="M184 216h11v11h-11zM225 216h11v11h-11z" />
+            <path className="inspection-sweep" d="M164 235h92" />
           </g>
           <g className="dispatch-bead">
             <circle r="6" />
@@ -132,11 +133,18 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
         </svg>
         <div className="work-order-chip">
           <span className="chip-icon">✓</span>
-          <div><small>WORK ORDER</small><strong>Vendor assigned</strong></div>
+          <div><small>PRESERVATION ORDER</small><strong>Vendor dispatched</strong></div>
           <span className="chip-status">LIVE</span>
         </div>
-        <div className="vendor-score vendor-score-a"><b>92</b><span>Match</span></div>
-        <div className="vendor-score vendor-score-b"><b>87</b><span>Match</span></div>
+        <div className="vendor-score vendor-score-a"><b>92</b><span>Vendor fit</span></div>
+        <div className="vendor-score vendor-score-b"><b>87</b><span>Capacity</span></div>
+        <div className="preservation-stage">
+          <span className="stage-node stage-active"><i>1</i>Inspect</span>
+          <span className="stage-line" />
+          <span className="stage-node stage-match"><i>2</i>Match</span>
+          <span className="stage-line" />
+          <span className="stage-node stage-maintain"><i>3</i>Maintain</span>
+        </div>
       </div>
       </div>
     </section>
