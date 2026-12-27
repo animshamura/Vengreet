@@ -75,49 +75,47 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
         <span><i>03</i> Human oversight</span>
       </div>
       <div className="login-visual" aria-hidden="true">
-        <div className="control-board">
-          <div className="control-board-head">
-            <div><small>PROPERTY CONTROL</small><strong>148 Cedar Lane</strong></div>
-            <span><i /> LIVE</span>
+        <div className="dispatch-console">
+          <div className="console-topbar">
+            <span>VENGREET DISPATCH</span>
+            <span className="console-live"><i /> ACTIVE</span>
           </div>
-          <div className="control-board-body">
-            <div className="floorplan-panel">
-              <div className="floorplan-head"><span>INSPECTION MAP</span><b>04 ITEMS</b></div>
-              <svg className="floorplan" viewBox="0 0 260 150" focusable="false">
-                <path className="floorplan-base" d="M24 18H236V132H24ZM24 78H236M92 18V132M164 78V132M92 78H164" />
-                <path className="floorplan-door" d="M92 92h26M164 96h26M52 78v18M198 78v18" />
-                <circle className="issue issue-one" cx="66" cy="48" r="5" />
-                <circle className="issue issue-two" cx="126" cy="105" r="5" />
-                <circle className="issue issue-three" cx="198" cy="52" r="5" />
-                <path className="floorplan-scan" d="M18 28H242" />
-              </svg>
-              <div className="floorplan-status"><span><i /> Inspection active</span><b>68%</b></div>
+          <div className="console-stage">
+            <div className="property-card">
+              <div className="property-card-icon">
+                <svg viewBox="0 0 72 72" focusable="false">
+                  <path d="M13 34 36 14l23 20" />
+                  <path d="M19 31v27h34V31M30 58V40h12v18" />
+                  <path className="property-light" d="M24 37h7v7h-7zM41 37h7v7h-7z" />
+                </svg>
+              </div>
+              <small>PROPERTY</small>
+              <strong>148 Cedar Lane</strong>
+              <span>Preservation inspection</span>
             </div>
-            <div className="dispatch-panel">
-              <div className="dispatch-head"><span>VENDOR ROUTING</span><strong>2 / 3</strong></div>
-              <div className="vendor-route route-selected">
-                <span className="vendor-monogram">RP</span>
-                <div><strong>River Plumbing</strong><small>92% fit · Available</small></div>
-                <b>✓</b>
+            <div className="dispatch-thread">
+              <span className="thread-line" />
+              <span className="thread-pulse" />
+              <span className="thread-label">MATCHING</span>
+            </div>
+            <div className="vendor-card">
+              <div className="vendor-card-top">
+                <span className="vendor-avatar">RP</span>
+                <span className="vendor-check">✓</span>
               </div>
-              <div className="vendor-route route-next">
-                <span className="vendor-monogram">HC</span>
-                <div><strong>Horizon Contracting</strong><small>87% fit · Checking</small></div>
-                <b>→</b>
-              </div>
-              <div className="dispatch-progress"><span /></div>
-              <small className="dispatch-caption">Routing work order to qualified vendor</small>
+              <small>BEST MATCH</small>
+              <strong>River Plumbing</strong>
+              <span>92% fit · Available now</span>
+              <div className="vendor-meter"><i /></div>
             </div>
           </div>
-          <div className="control-board-foot">
-            <span className="foot-step step-done"><i>✓</i> Property</span>
-            <span className="foot-line" />
-            <span className="foot-step step-active"><i>2</i> Vendor</span>
-            <span className="foot-line" />
-            <span className="foot-step"><i>3</i> Maintenance</span>
+          <div className="console-footer">
+            <span><i className="complete" /> Property verified</span>
+            <span><i className="active" /> Vendor matched</span>
+            <span><i /> Work order ready</span>
           </div>
         </div>
-        <div className="control-cursor"><span /><b>Vengreet agent</b></div>
+        <div className="console-note"><span>VENGREET AGENT</span><b>Routing qualified vendor</b></div>
       </div>
     </section>
     <section className="login-panel">
