@@ -1554,7 +1554,9 @@ table tbody tr:hover{
   min-height:100vh;
   overflow:hidden;
   padding:0;
-  background:#e8e0d3;
+  background:
+    radial-gradient(circle at 100% 0,rgba(210,168,95,.16),transparent 34%),
+    linear-gradient(145deg,#7a2038,#6e182d 58%,#4b1224);
 }
 .login-brand{
   position:relative;
@@ -1857,22 +1859,22 @@ table tbody tr:hover{
 }
 .login-card h2{
   margin:12px 0 14px;
-  color:#241916;
+  color:#f5efe5;
   font:400 40px/.94 Georgia,"Times New Roman",serif;
   letter-spacing:-.04em;
 }
 .login-card h2 em{
-  color:#6e182d;
+  color:#d2a85f;
   font-weight:400;
 }
 .login-card-heading p{
   max-width:360px;
-  color:#665d55;
+  color:#d7cbc1;
   font:400 15px/1.55 Georgia,"Times New Roman",serif;
 }
 .login-card label{
   margin-bottom:20px;
-  color:#4e433d;
+  color:#f1e8dc;
   font:600 11px Manrope;
   letter-spacing:.11em;
   text-transform:uppercase;
@@ -1880,15 +1882,15 @@ table tbody tr:hover{
 .login-card input{
   padding:13px 0;
   border:0;
-  border-bottom:1px solid #bcae9f;
+  border-bottom:1px solid rgba(245,239,229,.42);
   border-radius:0;
-  color:#241916;
+  color:#f5efe5;
   background:transparent;
   font:400 16px Georgia,"Times New Roman",serif;
   letter-spacing:0;
   text-transform:none;
 }
-.login-card input::placeholder{color:#8d8178}
+.login-card input::placeholder{color:#baa9a0}
 .login-card input:focus{
   border-bottom-color:#d2a85f;
   background:transparent;
@@ -1897,22 +1899,22 @@ table tbody tr:hover{
 .login-submit{
   margin-top:12px;
   padding:15px 18px;
-  border:1px solid #6e182d;
+  border:1px solid #d2a85f;
   border-radius:0;
-  color:#fff;
-  background:#6e182d;
+  color:#17130f;
+  background:#d2a85f;
   box-shadow:none;
   font:700 11px Manrope;
   letter-spacing:.12em;
   text-transform:uppercase;
 }
 .login-submit:hover{
-  background:#8a2440;
+  background:#e0bd75;
   box-shadow:none;
   transform:none;
 }
 .login-security{
-  color:#756a61;
+  color:#cbbeb5;
   font:400 11px Georgia,"Times New Roman",serif;
 }
 .login-security span{color:#d2a85f}
@@ -1923,7 +1925,7 @@ table tbody tr:hover{
   font:400 11px Georgia,"Times New Roman",serif;
 }
 .login-footer{
-  color:#756a61;
+  color:#bbaaa1;
   font:600 9px Manrope;
   letter-spacing:.13em;
 }
@@ -1956,7 +1958,9 @@ table tbody tr:hover{
     height:auto;
     overflow:visible;
     padding:28px 24px 72px;
-    background:#e8e0d3;
+    background:
+      radial-gradient(circle at 100% 0,rgba(210,168,95,.16),transparent 34%),
+      linear-gradient(145deg,#7a2038,#6e182d 58%,#4b1224);
   }
 
   .login-mobile-brand{
