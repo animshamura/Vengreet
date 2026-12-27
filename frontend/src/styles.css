@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700&display=swap');
-:root{font-family:"DM Sans",sans-serif;color:#18312d;background:#f3f6f4;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}.app-shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}aside{background:#082d28;color:#fff;padding:28px 20px;display:flex;flex-direction:column}aside .brand{display:flex;align-items:center;gap:12px;font:700 20px Manrope;margin-bottom:42px}.mark{width:38px;height:38px;border-radius:11px;background:#d7ef7c;color:#082d28;display:grid;place-items:center;font:700 21px Manrope}nav{display:flex;flex-direction:column;gap:7px}nav button{border:0;background:transparent;color:#9cb4ae;padding:12px;border-radius:9px;text-align:left;cursor:pointer}nav button span{display:inline-block;width:28px}nav button.active{background:#16463f;color:#fff}.user{margin-top:auto;border-top:1px solid #31534e;padding-top:20px;display:flex;gap:10px;align-items:center}.avatar{width:36px;height:36px;border-radius:50%;background:#d7ef7c;color:#082d28;display:grid;place-items:center;font-weight:700}.user strong,.user small{display:block}.user small{text-transform:capitalize;color:#9cb4ae}.logout{border:0;background:none;color:#9cb4ae;text-align:left;padding:16px 0 0;cursor:pointer}main{padding:32px 42px}header{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}h1,h2{font-family:Manrope;margin:0}h1{font-size:32px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;color:#65817c}.live{color:#19845f;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.metric{background:#fff;padding:22px;border:1px solid #dce5e1;border-radius:14px}.metric span,.metric small{display:block;color:#6c817d}.metric strong{display:block;font:700 34px Manrope;margin:8px 0}.metric.alert{border-left:4px solid #da6a4b}.panel{background:#fff;border:1px solid #dce5e1;border-radius:14px;padding:24px}.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.panel-title p{color:#70827e;margin:4px 0}button.primary{border:0;background:#0d5147;color:#fff;border-radius:8px;padding:11px 16px;font-weight:600;cursor:pointer}.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;background:#f4f7f5;border-radius:10px;margin-bottom:18px}.form-grid input,.form-grid select{border:1px solid #cad8d4;border-radius:7px;padding:10px;background:#fff}.form-grid button{grid-column:span 1}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:11px;color:#718580;text-transform:uppercase;padding:12px;border-bottom:1px solid #dce5e1}td{padding:15px 12px;border-bottom:1px solid #edf1ef}td strong,td small{display:block}td small{color:#7c8d89;margin-top:3px}.tag,.status{display:inline-block;border-radius:20px;padding:5px 9px;background:#eaf1ee;font-size:12px;text-transform:capitalize}.status.active,.status.completed,.status.occupied{background:#daf3e7;color:#08704d}.status.offered,.status.in_progress,.status.vacant{background:#fff2cf;color:#9a6700}.status.pending_approval,.status.open,.status.unknown{background:#e7eef9;color:#315f98}.status.cancelled{background:#f2e8e6;color:#8d4b40}.login-shell{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#082d28}.login-brand{padding:10vw;color:#fff;display:flex;flex-direction:column;justify-content:center}.login-brand h1{font-size:54px}.login-brand p{font-size:20px;line-height:1.6;color:#b9cdc9;max-width:520px}.login-card{background:#f5f7f5;margin:30px;border-radius:22px;padding:80px;display:flex;flex-direction:column;justify-content:center}.login-card h2{font-size:34px;margin:8px 0 28px}.login-card label{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;font-weight:600}.login-card input{padding:14px;border:1px solid #cbd8d4;border-radius:8px}.login-card button{margin-top:10px;padding:14px}.error{color:#b83c28}.loading{height:100vh;display:grid;place-items:center;color:#5c716c}.loading button{margin-left:12px}@media(max-width:900px){.app-shell{grid-template-columns:1fr}aside{position:static;display:block}aside nav{display:flex;flex-direction:row;overflow:auto}.user,.logout{display:none}main{padding:24px}.metrics{grid-template-columns:1fr 1fr}.login-shell{grid-template-columns:1fr}.login-brand{padding:40px}.login-card{margin:0;border-radius:0;padding:40px}.form-grid{grid-template-columns:1fr}}
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+:root{font-family:"Poppins",sans-serif;color:#18312d;background:#f3f6f4;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}.app-shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}aside{background:#082d28;color:#fff;padding:28px 20px;display:flex;flex-direction:column}aside .brand{display:flex;align-items:center;gap:12px;font:700 20px Manrope;margin-bottom:42px}.mark{width:38px;height:38px;border-radius:11px;background:#d7ef7c;color:#082d28;display:grid;place-items:center;font:700 21px Manrope}nav{display:flex;flex-direction:column;gap:7px}nav button{border:0;background:transparent;color:#9cb4ae;padding:12px;border-radius:9px;text-align:left;cursor:pointer}nav button span{display:inline-block;width:28px}nav button.active{background:#16463f;color:#fff}.user{margin-top:auto;border-top:1px solid #31534e;padding-top:20px;display:flex;gap:10px;align-items:center}.avatar{width:36px;height:36px;border-radius:50%;background:#d7ef7c;color:#082d28;display:grid;place-items:center;font-weight:700}.user strong,.user small{display:block}.user small{text-transform:capitalize;color:#9cb4ae}.logout{border:0;background:none;color:#9cb4ae;text-align:left;padding:16px 0 0;cursor:pointer}main{padding:32px 42px}header{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}h1,h2{font-family:Manrope;margin:0}h1{font-size:32px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;color:#65817c}.live{color:#19845f;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.metric{background:#fff;padding:22px;border:1px solid #dce5e1;border-radius:14px}.metric span,.metric small{display:block;color:#6c817d}.metric strong{display:block;font:700 34px Manrope;margin:8px 0}.metric.alert{border-left:4px solid #da6a4b}.panel{background:#fff;border:1px solid #dce5e1;border-radius:14px;padding:24px}.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.panel-title p{color:#70827e;margin:4px 0}button.primary{border:0;background:#0d5147;color:#fff;border-radius:8px;padding:11px 16px;font-weight:600;cursor:pointer}.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;background:#f4f7f5;border-radius:10px;margin-bottom:18px}.form-grid input,.form-grid select{border:1px solid #cad8d4;border-radius:7px;padding:10px;background:#fff}.form-grid button{grid-column:span 1}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:11px;color:#718580;text-transform:uppercase;padding:12px;border-bottom:1px solid #dce5e1}td{padding:15px 12px;border-bottom:1px solid #edf1ef}td strong,td small{display:block}td small{color:#7c8d89;margin-top:3px}.tag,.status{display:inline-block;border-radius:20px;padding:5px 9px;background:#eaf1ee;font-size:12px;text-transform:capitalize}.status.active,.status.completed,.status.occupied{background:#daf3e7;color:#08704d}.status.offered,.status.in_progress,.status.vacant{background:#fff2cf;color:#9a6700}.status.pending_approval,.status.open,.status.unknown{background:#e7eef9;color:#315f98}.status.cancelled{background:#f2e8e6;color:#8d4b40}.login-shell{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#082d28}.login-brand{padding:10vw;color:#fff;display:flex;flex-direction:column;justify-content:center}.login-brand h1{font-size:54px}.login-brand p{font-size:20px;line-height:1.6;color:#b9cdc9;max-width:520px}.login-card{background:#f5f7f5;margin:30px;border-radius:22px;padding:80px;display:flex;flex-direction:column;justify-content:center}.login-card h2{font-size:34px;margin:8px 0 28px}.login-card label{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;font-weight:600}.login-card input{padding:14px;border:1px solid #cbd8d4;border-radius:8px}.login-card button{margin-top:10px;padding:14px}.error{color:#b83c28}.loading{height:100vh;display:grid;place-items:center;color:#5c716c}.loading button{margin-left:12px}@media(max-width:900px){.app-shell{grid-template-columns:1fr}aside{position:static;display:block}aside nav{display:flex;flex-direction:row;overflow:auto}.user,.logout{display:none}main{padding:24px}.metrics{grid-template-columns:1fr 1fr}.login-shell{grid-template-columns:1fr}.login-brand{padding:40px}.login-card{margin:0;border-radius:0;padding:40px}.form-grid{grid-template-columns:1fr}}
 
 :root{
   --vengreet-ink:#0b1020;
@@ -541,7 +541,7 @@ table tbody tr:hover{
   display:flex;
   align-items:center;
   gap:12px;
-  font:700 15px Manrope;
+  font:700 15px "Poppins",sans-serif;
   letter-spacing:.16em;
 }
 .login-brand-top .mark,.login-mobile-brand .mark{
@@ -1596,7 +1596,7 @@ table tbody tr:hover{
   padding-bottom:18px;
   border-bottom:1px solid rgba(23,19,15,.24);
   color:#17130f;
-  font:700 12px Manrope;
+  font:700 12px "Poppins",sans-serif;
   letter-spacing:.18em;
 }
 .login-brand-top .mark{
@@ -1624,13 +1624,13 @@ table tbody tr:hover{
 .login-kicker{
   margin-bottom:16px;
   color:#6e182d;
-  font:700 11px Manrope;
+  font:700 11px "Poppins",sans-serif;
   letter-spacing:.20em;
 }
 .login-brand-copy h1{
   margin:0;
   color:#17130f;
-  font:400 clamp(48px,5.2vw,76px)/.92 Georgia,"Times New Roman",serif;
+  font:600 clamp(48px,5.2vw,76px)/.92 "Poppins",sans-serif;
   letter-spacing:-.055em;
 }
 .login-brand-copy h1 em{
@@ -1642,7 +1642,7 @@ table tbody tr:hover{
   max-width:490px;
   margin:16px 0 0;
   color:#62584f;
-  font:400 15px/1.55 Georgia,"Times New Roman",serif;
+  font:400 15px/1.55 "Poppins",sans-serif;
 }
 .login-visual{
   position:relative;
@@ -1685,7 +1685,7 @@ table tbody tr:hover{
   left:26px;
   top:22px;
   color:#d2a85f;
-  font:400 54px/.8 Georgia,"Times New Roman",serif;
+  font:600 54px/.8 "Poppins",sans-serif;
 }
 .cover-number,.cover-vertical,.editorial-note{display:none}
 .cover-vertical{
@@ -1694,7 +1694,7 @@ table tbody tr:hover{
   right:22px;
   top:28px;
   color:#f5efe5;
-  font:700 7px Manrope;
+  font:700 7px "Poppins",sans-serif;
   letter-spacing:.22em;
   writing-mode:vertical-rl;
 }
@@ -1778,11 +1778,11 @@ table tbody tr:hover{
   display:block;
   margin-bottom:7px;
   color:#d2a85f;
-  font:700 7px "DM Sans",sans-serif;
+  font:700 7px "Poppins",sans-serif;
   letter-spacing:.17em;
 }
 .cover-caption strong{
-  font:600 21px/1 "Cormorant Garamond","Times New Roman",serif;
+  font:600 21px/1 "Poppins",sans-serif;
   font-variant-numeric:lining-nums tabular-nums;
   font-feature-settings:"lnum" 1,"tnum" 1;
   text-rendering:optimizeLegibility;
@@ -1798,7 +1798,7 @@ table tbody tr:hover{
   align-items:center;
   gap:7px;
   color:rgba(245,239,229,.68);
-  font:600 6px "DM Sans",sans-serif;
+  font:600 6px "Poppins",sans-serif;
   letter-spacing:.10em;
 }
 .cover-status i{
@@ -1821,12 +1821,12 @@ table tbody tr:hover{
 }
 .editorial-note span{
   color:#d2a85f;
-  font:700 7px Manrope;
+  font:700 7px "Poppins",sans-serif;
   letter-spacing:.14em;
 }
 .editorial-note b{
   color:#f5efe5;
-  font:400 10px Georgia,"Times New Roman",serif;
+  font:400 10px "Poppins",sans-serif;
 }
 .login-panel{
   min-height:100vh;
@@ -1852,13 +1852,13 @@ table tbody tr:hover{
 }
 .login-card-heading .eyebrow{
   color:#d2a85f;
-  font:600 10px Manrope;
+  font:600 10px "Poppins",sans-serif;
   letter-spacing:.18em;
 }
 .login-card h2{
   margin:12px 0 14px;
   color:#f5efe5;
-  font:400 40px/.94 Georgia,"Times New Roman",serif;
+  font:600 40px/.94 "Poppins",sans-serif;
   letter-spacing:-.04em;
 }
 .login-card h2 em{
@@ -1868,12 +1868,12 @@ table tbody tr:hover{
 .login-card-heading p{
   max-width:360px;
   color:#d7cbc1;
-  font:400 15px/1.55 Georgia,"Times New Roman",serif;
+  font:400 15px/1.55 "Poppins",sans-serif;
 }
 .login-card label{
   margin-bottom:20px;
   color:#f1e8dc;
-  font:600 11px Manrope;
+  font:600 11px "Poppins",sans-serif;
   letter-spacing:.11em;
   text-transform:uppercase;
 }
@@ -1884,7 +1884,7 @@ table tbody tr:hover{
   border-radius:0;
   color:#f5efe5;
   background:transparent;
-  font:400 16px Georgia,"Times New Roman",serif;
+  font:400 16px "Poppins",sans-serif;
   letter-spacing:0;
   text-transform:none;
 }
@@ -1902,7 +1902,7 @@ table tbody tr:hover{
   color:#17130f;
   background:#d2a85f;
   box-shadow:none;
-  font:700 11px Manrope;
+  font:700 11px "Poppins",sans-serif;
   letter-spacing:.12em;
   text-transform:uppercase;
 }
@@ -1913,18 +1913,18 @@ table tbody tr:hover{
 }
 .login-security{
   color:#cbbeb5;
-  font:400 11px Georgia,"Times New Roman",serif;
+  font:400 11px "Poppins",sans-serif;
 }
 .login-security span{color:#d2a85f}
 .login-card .error{
   border:1px solid rgba(255,61,113,.22);
   color:#f2c4ce;
   background:rgba(255,61,113,.08);
-  font:400 11px Georgia,"Times New Roman",serif;
+  font:400 11px "Poppins",sans-serif;
 }
 .login-footer{
   color:#bbaaa1;
-  font:600 9px Manrope;
+  font:600 9px "Poppins",sans-serif;
   letter-spacing:.13em;
 }
 @keyframes cover-reveal{
@@ -1991,6 +1991,11 @@ table tbody tr:hover{
   .editorial-cover,.cover-sun,.cover-window{
     animation:none !important;
   }
+}
+
+/* Keep the full frontend on Poppins, including legacy shorthand rules. */
+body,button,input,select,h1,h2,.brand,.mark,aside .brand{
+  font-family:"Poppins",sans-serif;
 }
 
 /* Property-to-vendor dispatch animation */
