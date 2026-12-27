@@ -1998,6 +1998,147 @@ body,button,input,select,h1,h2,.brand,.mark,aside .brand{
   font-family:"Poppins",sans-serif;
 }
 
+/* Dashboard palette aligned with the maroon editorial login */
+:root{
+  --vengreet-maroon:#6e182d;
+  --vengreet-maroon-dark:#4b1224;
+  --vengreet-cream:#e8e0d3;
+  --vengreet-gold:#d2a85f;
+  --vengreet-ink:#241916;
+  --vengreet-surface:#e8e0d3;
+  --vengreet-text:#241916;
+  --vengreet-muted:#73665d;
+  --vengreet-border:#cdbdad;
+  --vengreet-indigo:#6e182d;
+  --vengreet-coral:#b4234f;
+  --vengreet-cyan:#d2a85f;
+}
+.app-shell{
+  background:var(--vengreet-cream);
+}
+.app-shell aside{
+  background:
+    radial-gradient(circle at 0 100%,rgba(210,168,95,.12),transparent 34%),
+    linear-gradient(165deg,var(--vengreet-maroon),var(--vengreet-maroon-dark));
+}
+.app-shell aside::after{
+  border-color:rgba(210,168,95,.24);
+  box-shadow:
+    0 0 0 38px rgba(210,168,95,.035),
+    0 0 0 76px rgba(210,168,95,.022);
+}
+.app-shell .mark,
+.app-shell .avatar{
+  background:var(--vengreet-gold);
+  color:var(--vengreet-maroon-dark);
+  box-shadow:none;
+}
+.app-shell nav button{
+  color:#d7c7bd;
+}
+.app-shell nav button.active{
+  background:rgba(210,168,95,.16);
+  color:#f5efe5;
+  box-shadow:inset 3px 0 var(--vengreet-gold);
+}
+.app-shell .user{
+  border-top-color:rgba(245,239,229,.20);
+}
+.app-shell .user small,
+.app-shell .logout{
+  color:#cdbdb3;
+}
+.app-shell main{
+  background:
+    radial-gradient(circle at 96% 3%,rgba(110,24,45,.10),transparent 28%),
+    linear-gradient(rgba(110,24,45,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(110,24,45,.025) 1px,transparent 1px),
+    var(--vengreet-cream);
+  background-size:auto,28px 28px,28px 28px,auto;
+}
+.app-shell main::before{
+  border-color:rgba(110,24,45,.18);
+  box-shadow:
+    0 0 0 34px rgba(110,24,45,.03),
+    0 0 0 68px rgba(210,168,95,.025);
+}
+.app-shell h1,
+.app-shell h2,
+.app-shell .metric strong{
+  color:var(--vengreet-ink);
+}
+.app-shell .eyebrow{
+  color:#6e182d;
+}
+.app-shell .live{
+  color:#6e182d;
+  border-color:rgba(110,24,45,.22);
+  background:rgba(110,24,45,.07);
+}
+.app-shell .live::before{
+  background:#6e182d;
+  box-shadow:0 0 0 4px rgba(110,24,45,.12);
+}
+.app-shell .metric,
+.app-shell .panel{
+  background:rgba(255,250,244,.78);
+  border-color:var(--vengreet-border);
+  box-shadow:0 12px 34px rgba(75,18,36,.07);
+}
+.app-shell .metric.alert{
+  border-left-color:var(--vengreet-coral);
+}
+.app-shell button.primary{
+  background:#6e182d;
+  box-shadow:0 8px 18px rgba(110,24,45,.22);
+}
+.app-shell button.primary:hover{
+  background:#8a2440;
+  box-shadow:0 10px 24px rgba(110,24,45,.28);
+}
+.app-shell .form-grid{
+  background:#ddd0c2;
+}
+.app-shell .form-grid input,
+.app-shell .form-grid select{
+  border-color:#c3b3a4;
+}
+.app-shell .form-grid input:focus,
+.app-shell .form-grid select:focus{
+  border-color:#6e182d;
+  box-shadow:0 0 0 3px rgba(110,24,45,.12);
+}
+.app-shell .tag,
+.app-shell .status{
+  background:#eadfd4;
+  color:#6e182d;
+}
+.app-shell .status.active,
+.app-shell .status.completed,
+.app-shell .status.occupied{
+  background:#d8e6d7;
+  color:#3f663f;
+}
+.app-shell .status.offered,
+.app-shell .status.in_progress,
+.app-shell .status.vacant{
+  background:#f2dfb7;
+  color:#795417;
+}
+.app-shell .status.pending_approval,
+.app-shell .status.open,
+.app-shell .status.unknown{
+  background:#ead8dc;
+  color:#6e182d;
+}
+.app-shell .status.cancelled{
+  background:#efd4d9;
+  color:#8a2440;
+}
+.app-shell table tbody tr:hover{
+  background:#f5ede5;
+}
+
 /* Property-to-vendor dispatch animation */
 .login-visual{
   width:420px;
