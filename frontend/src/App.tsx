@@ -195,17 +195,29 @@ function Overview({ tasks, properties, vendors, active, attention }: { tasks: Ta
   return <>
     <section className="overview-hero">
       <div>
-        <span className="hero-kicker">VENGREET SIGNAL</span>
-        <h2>Every job.<br /><em>One clear view.</em></h2>
-        <p>Monitor dispatch, property coverage, and vendor activity from one live operations surface.</p>
+        <span className="hero-kicker">PROPERTY OPERATIONS</span>
+        <h2>Every property.<br /><em>One clear view.</em></h2>
+        <p>Preservation, maintenance, and vendor operations in one focused workspace.</p>
       </div>
-      <div className="signal-orbit" aria-hidden="true">
-        <span className="orbit-ring ring-one" />
-        <span className="orbit-ring ring-two" />
-        <span className="signal-core"><BrandMark /></span>
-        <span className="signal-dot dot-one" />
-        <span className="signal-dot dot-two" />
-        <span className="signal-dot dot-three" />
+      <div className="dashboard-property-animation" aria-hidden="true">
+        <div className="editorial-cover dashboard-cover">
+          <div className="cover-house">
+            <span className="cover-sun" />
+            <span className="cover-roof" />
+            <span className="cover-wall" />
+            <span className="cover-window window-a" />
+            <span className="cover-window window-b" />
+            <span className="cover-door" />
+            <span className="cover-shadow" />
+          </div>
+          <div className="cover-caption">
+            <small>PROPERTY CONTROL</small>
+            <strong>148 Cedar Lane</strong>
+          </div>
+          <div className="cover-status">
+            <span>INSPECTION</span><i /><span>DISPATCH</span><i /><span>MAINTENANCE</span>
+          </div>
+        </div>
       </div>
     </section>
     <section className="metrics">
