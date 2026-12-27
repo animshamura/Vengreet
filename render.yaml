@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: vengreet-backend
+    runtime: docker
+    repo: https://github.com/animshamura/Vengreet.git
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://vengreet-saas.vercel.app
+      - key: MONITOR_INTERVAL_MINUTES
+        value: 15
