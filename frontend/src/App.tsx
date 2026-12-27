@@ -9,6 +9,16 @@ type Vendor = { id: string; name: string; category: string | null; status: strin
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
+function BrandMark() {
+  return <span className="mark" aria-hidden="true">
+    <svg viewBox="0 0 48 48" focusable="false">
+      <path d="M9 10 24 39 39 10" />
+      <path d="M15 24h6l3-8 4 16 3-8h4" />
+      <circle cx="39" cy="10" r="3" />
+    </svg>
+  </span>;
+}
+
 const api = async <T,>(
   path: string,
   token?: Token,
@@ -52,7 +62,7 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
     catch (err) { setError(err instanceof Error ? err.message : "Unable to sign in"); }
   };
   return <main className="login-shell">
-    <section className="login-brand"><div className="mark">V</div><h1>Vengreet</h1><p>AI-assisted vendor operations for property preservation and maintenance.</p></section>
+    <section className="login-brand"><BrandMark /><h1>Vengreet</h1><p>AI-assisted vendor operations for property preservation and maintenance.</p></section>
     <form className="login-card" onSubmit={submit}>
       <span className="eyebrow">Operations workspace</span><h2>Welcome back</h2>
       <label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
@@ -119,7 +129,7 @@ function App() {
 
   return <div className="app-shell">
     <aside>
-      <div className="brand"><div className="mark">V</div><span>Vengreet</span></div>
+      <div className="brand"><BrandMark /><span>Vengreet</span></div>
       <nav>
         {(["overview", "properties", "work-orders", "vendors"] as Page[]).map(p =>
           <button key={p} className={page === p ? "active" : ""} onClick={() => setPage(p)}>

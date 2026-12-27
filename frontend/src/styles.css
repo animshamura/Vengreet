@@ -74,3 +74,208 @@ button.primary:hover{background:#4f46e5}
   box-shadow:0 0 0 3px rgba(99,102,241,.14);
 }
 .error{color:#dc2626}
+
+/* Vengreet signal identity */
+.app-shell main{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(circle at 94% 4%,rgba(99,102,241,.10),transparent 28%),
+    linear-gradient(rgba(99,102,241,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,102,241,.025) 1px,transparent 1px),
+    var(--vengreet-surface);
+  background-size:auto,28px 28px,28px 28px,auto;
+}
+.app-shell main::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:180px;
+  height:180px;
+  right:-60px;
+  top:-70px;
+  border:1px solid rgba(99,102,241,.18);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 34px rgba(99,102,241,.035),
+    0 0 0 68px rgba(94,234,212,.025);
+}
+aside{
+  position:relative;
+  overflow:hidden;
+}
+aside::after{
+  content:"";
+  position:absolute;
+  width:260px;
+  height:260px;
+  left:-150px;
+  bottom:-130px;
+  border:1px solid rgba(94,234,212,.18);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 38px rgba(94,234,212,.025),
+    0 0 0 76px rgba(94,234,212,.018);
+  pointer-events:none;
+}
+.mark{
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border-radius:12px 12px 12px 3px;
+  transform:rotate(-3deg);
+}
+.mark svg{
+  width:31px;
+  height:31px;
+  transform:rotate(3deg);
+  fill:none;
+  stroke:currentColor;
+  stroke-width:3.2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.mark svg circle{
+  fill:var(--vengreet-coral);
+  stroke:none;
+}
+.brand span:last-child{
+  font-size:21px;
+  letter-spacing:.025em;
+}
+nav button{
+  position:relative;
+  transition:color .18s ease,background .18s ease,transform .18s ease;
+}
+nav button:hover{
+  color:#cbd5e1;
+  transform:translateX(3px);
+}
+nav button.active{
+  border-radius:9px 16px 16px 9px;
+}
+header h1{
+  letter-spacing:-.035em;
+  font-size:36px;
+}
+.live{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 11px;
+  border:1px solid rgba(15,118,110,.18);
+  border-radius:999px;
+  background:rgba(15,118,110,.06);
+}
+.live::before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#14b8a6;
+  box-shadow:0 0 0 4px rgba(20,184,166,.12);
+}
+.metric{
+  position:relative;
+  overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.metric:hover{
+  transform:translateY(-3px);
+  border-color:#c7d2fe;
+  box-shadow:0 14px 30px rgba(30,41,59,.08);
+}
+.metric::after{
+  content:"";
+  position:absolute;
+  width:54px;
+  height:54px;
+  right:-20px;
+  top:-20px;
+  border:10px solid rgba(99,102,241,.07);
+  border-radius:50%;
+}
+.metric.alert::after{
+  border-color:rgba(255,107,74,.12);
+}
+.metric strong{
+  color:var(--vengreet-ink);
+  letter-spacing:-.04em;
+}
+.panel{
+  box-shadow:0 12px 34px rgba(30,41,59,.055);
+}
+.panel-title h2{
+  letter-spacing:-.025em;
+}
+.panel-title p{
+  font-size:13px;
+}
+button.primary{
+  position:relative;
+  overflow:hidden;
+  border-radius:10px;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+button.primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 24px rgba(99,102,241,.28);
+}
+.tag{
+  border:1px solid #dbe4ff;
+}
+table tbody tr{
+  transition:background .15s ease;
+}
+table tbody tr:hover{
+  background:#f8fafc;
+}
+.login-brand{
+  position:relative;
+  overflow:hidden;
+}
+.login-brand::before,
+.login-brand::after{
+  content:"";
+  position:absolute;
+  border:1px solid rgba(94,234,212,.15);
+  border-radius:50%;
+  pointer-events:none;
+}
+.login-brand::before{
+  width:420px;
+  height:420px;
+  left:-220px;
+  bottom:-180px;
+  box-shadow:
+    0 0 0 60px rgba(94,234,212,.025),
+    0 0 0 120px rgba(94,234,212,.018);
+}
+.login-brand::after{
+  width:180px;
+  height:180px;
+  right:-60px;
+  top:-60px;
+  border-color:rgba(99,102,241,.25);
+}
+.login-brand .mark{
+  width:52px;
+  height:52px;
+  margin-bottom:28px;
+}
+.login-brand .mark svg{
+  width:40px;
+  height:40px;
+}
+.login-card{
+  border:1px solid rgba(148,163,184,.18);
+  box-shadow:0 24px 70px rgba(2,6,23,.22);
+}
+.login-card h2{
+  letter-spacing:-.035em;
+}
+
+@media(max-width:900px){
+  .app-shell main::before{display:none}
+  header h1{font-size:30px}
+}
