@@ -297,6 +297,10 @@ table tbody tr:hover{
     linear-gradient(120deg,#e8e0d3 0%,#e8e0d3 45%,#6e182d 45%,#4b1224 100%);
   box-shadow:0 20px 50px rgba(75,18,36,.16);
 }
+.overview-hero-copy{
+  min-width:0;
+  max-width:520px;
+}
 .overview-hero h2{
   margin:9px 0 12px;
   color:#241916;
@@ -477,24 +481,68 @@ table tbody tr:hover{
   color:var(--vengreet-cyan);
   font-size:13px;
 }
-.pulse-bars{
-  height:90px;
+.trend-chart{
+  position:relative;
+  height:118px;
+  margin:22px 0 18px;
+  padding-bottom:17px;
+}
+.trend-chart svg{
+  position:absolute;
+  inset:0 0 17px;
+  width:100%;
+  height:calc(100% - 17px);
+  overflow:visible;
+}
+.trend-grid{
+  position:absolute;
+  inset:0 0 17px;
   display:flex;
-  align-items:flex-end;
-  gap:7px;
-  margin:28px 0 24px;
+  flex-direction:column;
+  justify-content:space-between;
 }
-.pulse-bars span{
-  flex:1;
-  min-height:8px;
-  border-radius:5px 5px 2px 2px;
-  background:linear-gradient(to top,#7c3cff,#00f5d4);
-  box-shadow:0 0 12px rgba(0,245,212,.15);
-  animation:pulse-bar 2.4s ease-in-out infinite alternate;
+.trend-grid i{
+  display:block;
+  height:1px;
+  background:rgba(245,239,229,.10);
 }
-.pulse-bars span:nth-child(3n){animation-delay:.3s}
-.pulse-bars span:nth-child(3n + 1){animation-delay:.7s}
-@keyframes pulse-bar{to{filter:brightness(1.25);transform:scaleY(.88);transform-origin:bottom}}
+.trend-area{
+  fill:url(#trend-fill);
+}
+.trend-line{
+  fill:none;
+  stroke:#d2a85f;
+  stroke-width:2.5;
+  stroke-linecap:round;
+  stroke-dasharray:400;
+  stroke-dashoffset:400;
+  animation:trend-draw 4.8s ease-in-out infinite;
+}
+.trend-point{
+  fill:#d2a85f;
+  stroke:#4b1224;
+  stroke-width:3;
+  filter:drop-shadow(0 0 7px rgba(210,168,95,.75));
+  animation:trend-point 2.4s ease-in-out infinite;
+}
+.trend-axis{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  display:flex;
+  justify-content:space-between;
+  color:#8f7c72;
+  font-size:7px;
+  letter-spacing:.08em;
+}
+@keyframes trend-draw{
+  0%,15%{stroke-dashoffset:400}
+  65%,100%{stroke-dashoffset:0}
+}
+@keyframes trend-point{
+  50%{transform:scale(1.45);transform-origin:240px 18px}
+}
 .insight-stats{
   display:grid;
   grid-template-columns:repeat(3,1fr);
@@ -568,9 +616,27 @@ table tbody tr:hover{
   }
 }
 
+@media(max-width:1180px){
+  .overview-hero{
+    gap:24px;
+  }
+  .overview-hero-copy{
+    max-width:430px;
+  }
+  .overview-hero p{
+    max-width:420px;
+  }
+}
+
 @media(max-width:900px){
   .overview-hero{
     display:block;
+  }
+  .overview-hero-copy{
+    max-width:none;
+  }
+  .overview-hero p{
+    max-width:560px;
   }
   .dashboard-property-animation{
     width:100%;

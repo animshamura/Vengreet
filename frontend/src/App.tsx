@@ -194,7 +194,7 @@ function Overview({ tasks, properties, vendors, active, attention }: { tasks: Ta
 
   return <>
     <section className="overview-hero">
-      <div>
+      <div className="overview-hero-copy">
         <span className="hero-kicker">PROPERTY OPERATIONS</span>
         <h2>Every property.<br /><em>One clear view.</em></h2>
         <p>Preservation, maintenance, and vendor operations in one focused workspace.</p>
@@ -234,9 +234,21 @@ function Overview({ tasks, properties, vendors, active, attention }: { tasks: Ta
       </table>
       </section>
       <aside className="insights-panel">
-        <div className="insight-heading"><span>Operations pulse</span><strong>{urgent ? `${urgent} urgent` : "Stable"}</strong></div>
-        <div className="pulse-bars" aria-hidden="true">
-          {[38, 58, 44, 72, 61, 88, 68, 94, 76, 100].map((height, i) => <span key={i} style={{ height: `${height}%` }} />)}
+        <div className="insight-heading"><span>Operations trend</span><strong>{urgent ? `${urgent} urgent` : "Stable"}</strong></div>
+        <div className="trend-chart" aria-hidden="true">
+          <div className="trend-grid"><i /><i /><i /><i /></div>
+          <svg viewBox="0 0 240 90" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#d2a85f" stopOpacity=".34" />
+                <stop offset="1" stopColor="#d2a85f" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path className="trend-area" d="M0 72 C35 68 48 52 76 58 S116 42 142 48 S190 28 240 18 L240 90 L0 90Z" />
+            <path className="trend-line" d="M0 72 C35 68 48 52 76 58 S116 42 142 48 S190 28 240 18" />
+            <circle className="trend-point" cx="240" cy="18" r="4" />
+          </svg>
+          <div className="trend-axis"><span>MON</span><span>WED</span><span>FRI</span><span>NOW</span></div>
         </div>
         <div className="insight-stats">
           <div><span>Open</span><strong>{openTasks.length}</strong></div>
