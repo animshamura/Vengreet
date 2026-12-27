@@ -62,14 +62,44 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
     catch (err) { setError(err instanceof Error ? err.message : "Unable to sign in"); }
   };
   return <main className="login-shell">
-    <section className="login-brand"><BrandMark /><h1>Vengreet</h1><p>AI-assisted vendor operations for property preservation and maintenance.</p></section>
-    <form className="login-card" onSubmit={submit}>
-      <span className="eyebrow">Operations workspace</span><h2>Welcome back</h2>
-      <label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
-      <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
-      {error && <p className="error">{error}</p>}
-      <button className="primary" type="submit">Sign in</button>
-    </form>
+    <section className="login-brand">
+      <div className="login-brand-top"><BrandMark /><span>VENGREET</span></div>
+      <div className="login-brand-copy">
+        <span className="login-kicker">THE OPERATIONS SIGNAL</span>
+        <h1>Move every<br /><em>vendor job</em><br />forward.</h1>
+        <p>AI-assisted dispatch, clear accountability, and one live view of every property and work order.</p>
+      </div>
+      <div className="login-capabilities">
+        <span><i>01</i> Intelligent dispatch</span>
+        <span><i>02</i> Live task control</span>
+        <span><i>03</i> Human oversight</span>
+      </div>
+      <div className="login-visual" aria-hidden="true">
+        <span className="login-orbit orbit-a" />
+        <span className="login-orbit orbit-b" />
+        <span className="login-orbit orbit-c" />
+        <span className="login-signal"><BrandMark /></span>
+        <span className="login-pulse pulse-a" />
+        <span className="login-pulse pulse-b" />
+        <span className="login-pulse pulse-c" />
+      </div>
+    </section>
+    <section className="login-panel">
+      <div className="login-mobile-brand"><BrandMark /><span>VENGREET</span></div>
+      <form className="login-card" onSubmit={submit}>
+        <div className="login-card-heading">
+          <span className="eyebrow">Secure operations access</span>
+          <h2>Welcome back</h2>
+          <p>Sign in to manage your properties, vendors, and work orders.</p>
+        </div>
+        <label>Email address<span className="input-wrap"><span className="input-icon">@</span><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" required /></span></label>
+        <label>Password<span className="input-wrap"><span className="input-icon">⌑</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required /></span></label>
+        {error && <p className="error"><span>!</span>{error}</p>}
+        <button className="primary login-submit" type="submit"><span>Enter workspace</span><b>→</b></button>
+        <div className="login-security"><span>●</span> Protected by encrypted sessions and role-based access</div>
+      </form>
+      <div className="login-footer"><span>Vengreet Operations</span><span>AI-assisted · Human-controlled</span></div>
+    </section>
   </main>;
 }
 
@@ -151,17 +181,63 @@ function App() {
 }
 
 function Overview({ tasks, properties, vendors, active, attention }: { tasks: Task[]; properties: Property[]; vendors: Vendor[]; active: number; attention: number }) {
+  const completed = tasks.filter(t => t.status === "completed").length;
+  const urgent = tasks.filter(t => t.priority === "urgent").length;
+  const openTasks = tasks.filter(t => !["completed", "cancelled"].includes(t.status));
+  const recentTasks = [...tasks].slice(0, 5);
+
   return <>
+    <section className="overview-hero">
+      <div>
+        <span className="hero-kicker">VENGREET SIGNAL</span>
+        <h2>Every job.<br /><em>One clear view.</em></h2>
+        <p>Monitor dispatch, property coverage, and vendor activity from one live operations surface.</p>
+      </div>
+      <div className="signal-orbit" aria-hidden="true">
+        <span className="orbit-ring ring-one" />
+        <span className="orbit-ring ring-two" />
+        <span className="signal-core"><BrandMark /></span>
+        <span className="signal-dot dot-one" />
+        <span className="signal-dot dot-two" />
+        <span className="signal-dot dot-three" />
+      </div>
+    </section>
     <section className="metrics">
-      <Metric label="Active work orders" value={active} detail={`${tasks.filter(t => t.status === "completed").length} completed`} />
+      <Metric label="Active work orders" value={active} detail={`${completed} completed`} />
       <Metric label="Properties" value={properties.length} detail={`${properties.filter(p => p.occupancy_status === "vacant").length} vacant`} />
       <Metric label="Active vendors" value={vendors.filter(v => v.status === "active").length} detail={`${vendors.length} total`} />
       <Metric label="Needs attention" value={attention} detail={attention ? "Human review required" : "All on track"} alert={attention > 0} />
     </section>
-    <section className="panel"><div className="panel-title"><div><h2>Operations queue</h2><p>Current work orders and agent decisions</p></div></div>
+    <section className="dashboard-grid">
+      <section className="panel operations-panel">
+        <div className="panel-title"><div><h2>Operations queue</h2><p>Current work orders and agent decisions</p></div><span className="panel-count">{openTasks.length} open</span></div>
       <table><thead><tr><th>Work order</th><th>Type</th><th>Property</th><th>Status</th><th>Priority</th></tr></thead>
         <tbody>{tasks.slice(0, 8).map(t => <tr key={t.id}><td><strong>{t.title}</strong><small>{t.id.slice(0, 8)}</small></td><td><span className="tag">{t.work_order_type}</span></td><td>{t.property_id ? "Linked property" : "—"}</td><td><Status value={t.status} /></td><td>{t.priority}</td></tr>)}</tbody>
       </table>
+      </section>
+      <aside className="insights-panel">
+        <div className="insight-heading"><span>Operations pulse</span><strong>{urgent ? `${urgent} urgent` : "Stable"}</strong></div>
+        <div className="pulse-bars" aria-hidden="true">
+          {[38, 58, 44, 72, 61, 88, 68, 94, 76, 100].map((height, i) => <span key={i} style={{ height: `${height}%` }} />)}
+        </div>
+        <div className="insight-stats">
+          <div><span>Open</span><strong>{openTasks.length}</strong></div>
+          <div><span>Completed</span><strong>{completed}</strong></div>
+          <div><span>Vendors</span><strong>{vendors.length}</strong></div>
+        </div>
+      </aside>
+    </section>
+    <section className="panel activity-panel">
+      <div className="panel-title"><div><h2>Recent activity</h2><p>Latest work-order movement across the network</p></div></div>
+      <div className="activity-list">
+        {recentTasks.length ? recentTasks.map((task, index) =>
+          <div className="activity-item" key={task.id}>
+            <span className={`activity-node node-${index % 3}`} />
+            <div><strong>{task.title}</strong><small>{task.category || "General"} · {task.status.replace("_", " ")}</small></div>
+            <Status value={task.status} />
+          </div>) :
+          <div className="empty-state">No work-order activity yet.</div>}
+      </div>
     </section>
   </>;
 }
