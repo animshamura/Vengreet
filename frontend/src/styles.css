@@ -1650,10 +1650,10 @@ table tbody tr:hover{
   right:auto;
   bottom:auto;
   top:auto;
-  width:min(100%,440px);
-  height:232px;
+  width:390px;
+  height:210px;
   display:block;
-  margin:clamp(30px,6vh,54px) 0 0;
+  margin:clamp(28px,5vh,46px) 0 0;
   opacity:1;
   pointer-events:none;
 }
@@ -1700,18 +1700,18 @@ table tbody tr:hover{
 }
 .cover-house{
   position:absolute;
-  right:22px;
-  bottom:34px;
-  width:225px;
-  height:150px;
+  right:16px;
+  bottom:30px;
+  width:205px;
+  height:137px;
   filter:drop-shadow(0 18px 20px rgba(23,19,15,.18));
 }
 .cover-sun{
   position:absolute;
-  right:18px;
+  right:12px;
   top:-18px;
-  width:54px;
-  height:54px;
+  width:48px;
+  height:48px;
   border-radius:50%;
   background:#d2a85f;
   box-shadow:0 0 38px rgba(210,168,95,.48);
@@ -1719,20 +1719,20 @@ table tbody tr:hover{
 }
 .cover-wall{
   position:absolute;
-  left:50px;
+  left:45px;
   bottom:0;
-  width:138px;
-  height:100px;
+  width:126px;
+  height:91px;
   background:#f1e8dc;
   clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);
 }
 .cover-roof{
   position:absolute;
   z-index:2;
-  left:31px;
+  left:28px;
   top:14px;
-  width:176px;
-  height:76px;
+  width:160px;
+  height:69px;
   background:#17130f;
   clip-path:polygon(50% 0,100% 100%,0 100%);
 }
@@ -1740,28 +1740,28 @@ table tbody tr:hover{
   position:absolute;
   z-index:3;
   bottom:38px;
-  width:28px;
-  height:34px;
+  width:25px;
+  height:30px;
   border:4px solid #6e182d;
   background:#d2a85f;
   animation:window-glow 3.8s ease-in-out infinite;
 }
-.window-a{left:89px}
-.window-b{right:70px;animation-delay:-1.9s}
+.window-a{left:80px}
+.window-b{right:62px;animation-delay:-1.9s}
 .cover-door{
   position:absolute;
   z-index:3;
-  left:112px;
+  left:102px;
   bottom:0;
-  width:31px;
-  height:63px;
+  width:28px;
+  height:57px;
   background:#6e182d;
 }
 .cover-shadow{
   position:absolute;
-  left:18px;
+  left:16px;
   bottom:-10px;
-  width:200px;
+  width:180px;
   height:18px;
   border-radius:50%;
   background:rgba(23,19,15,.24);
@@ -1771,7 +1771,7 @@ table tbody tr:hover{
   position:absolute;
   z-index:4;
   left:26px;
-  bottom:40px;
+  bottom:38px;
   color:#f5efe5;
 }
 .cover-caption small{
@@ -1782,7 +1782,7 @@ table tbody tr:hover{
   letter-spacing:.17em;
 }
 .cover-caption strong{
-  font:400 22px/1 Georgia,"Times New Roman",serif;
+  font:400 20px/1 Georgia,"Times New Roman",serif;
   letter-spacing:-.03em;
 }
 .cover-status{
@@ -1940,7 +1940,7 @@ table tbody tr:hover{
   .login-shell{grid-template-columns:minmax(0,55%) minmax(420px,45%)}
   .login-brand{padding-left:36px;padding-right:36px}
   .login-brand-copy h1{font-size:48px}
-  .login-visual{width:390px;height:218px;margin-top:34px}
+  .login-visual{width:360px;height:194px;margin-top:30px}
   .login-panel{padding-left:42px;padding-right:42px}
   .login-card{width:min(100%,360px)}
 }
@@ -1971,7 +1971,7 @@ table tbody tr:hover{
     .login-kicker{margin-bottom:10px}
     .login-brand-copy h1{font-size:48px}
     .login-brand-copy p{margin-top:12px;font-size:13px}
-    .login-visual{height:205px;margin-top:24px}
+    .login-visual{width:350px;height:188px;margin-top:20px}
     .login-panel{padding-top:28px;padding-bottom:28px}
     .login-card-heading{margin-bottom:22px}
     .login-card h2{font-size:38px}
@@ -2268,5 +2268,33 @@ table tbody tr:hover{
   .vendor-pin circle,.vendor-pin path,.property-building circle,
   .property-building .property-window,.work-order-chip,.vendor-score{
     animation:none !important;
+  }
+}
+
+/* Final login sizing override: keep the cover compact and aligned. */
+.login-shell .login-visual{
+  position:relative;
+  right:auto;
+  top:auto;
+  bottom:auto;
+  width:390px;
+  height:210px;
+  margin:clamp(28px,5vh,46px) 0 0;
+  opacity:1;
+}
+
+@media(max-width:1180px){
+  .login-shell .login-visual{
+    width:360px;
+    height:194px;
+    margin-top:30px;
+  }
+}
+
+@media(max-height:760px) and (min-width:981px){
+  .login-shell .login-visual{
+    width:350px;
+    height:188px;
+    margin-top:20px;
   }
 }
