@@ -1624,7 +1624,7 @@ table tbody tr:hover{
 .login-kicker{
   margin-bottom:16px;
   color:#6e182d;
-  font:700 9px Manrope;
+  font:700 11px Manrope;
   letter-spacing:.20em;
 }
 .login-brand-copy h1{
@@ -1854,7 +1854,7 @@ table tbody tr:hover{
 }
 .login-card-heading .eyebrow{
   color:#d2a85f;
-  font:600 8px Manrope;
+  font:600 10px Manrope;
   letter-spacing:.18em;
 }
 .login-card h2{
@@ -1870,12 +1870,12 @@ table tbody tr:hover{
 .login-card-heading p{
   max-width:360px;
   color:#665d55;
-  font:400 13px/1.55 Georgia,"Times New Roman",serif;
+  font:400 15px/1.55 Georgia,"Times New Roman",serif;
 }
 .login-card label{
   margin-bottom:20px;
   color:#4e433d;
-  font:600 9px Manrope;
+  font:600 11px Manrope;
   letter-spacing:.11em;
   text-transform:uppercase;
 }
@@ -1886,7 +1886,7 @@ table tbody tr:hover{
   border-radius:0;
   color:#241916;
   background:transparent;
-  font:400 14px Georgia,"Times New Roman",serif;
+  font:400 16px Georgia,"Times New Roman",serif;
   letter-spacing:0;
   text-transform:none;
 }
@@ -1904,7 +1904,7 @@ table tbody tr:hover{
   color:#fff;
   background:#6e182d;
   box-shadow:none;
-  font:700 9px Manrope;
+  font:700 11px Manrope;
   letter-spacing:.12em;
   text-transform:uppercase;
 }
@@ -1915,7 +1915,7 @@ table tbody tr:hover{
 }
 .login-security{
   color:#756a61;
-  font:400 9px Georgia,"Times New Roman",serif;
+  font:400 11px Georgia,"Times New Roman",serif;
 }
 .login-security span{color:#d2a85f}
 .login-card .error{
@@ -1926,7 +1926,7 @@ table tbody tr:hover{
 }
 .login-footer{
   color:#756a61;
-  font:600 7px Manrope;
+  font:600 9px Manrope;
   letter-spacing:.13em;
 }
 @keyframes cover-reveal{
