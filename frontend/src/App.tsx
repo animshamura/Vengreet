@@ -75,77 +75,49 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
         <span><i>03</i> Human oversight</span>
       </div>
       <div className="login-visual" aria-hidden="true">
-        <div className="property-map">
-          <span className="map-label label-property">PRESERVE</span>
-          <span className="map-label label-vendor">MATCH</span>
-          <span className="map-label label-work">MAINTAIN</span>
-          <svg className="property-network" viewBox="0 0 420 420" focusable="false">
-          <defs>
-            <linearGradient id="property-route" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#00f5d4" />
-              <stop offset=".55" stopColor="#7c3cff" />
-              <stop offset="1" stopColor="#ff3d71" />
-            </linearGradient>
-            <filter id="property-glow">
-              <feGaussianBlur stdDeviation="5" result="blur" />
-              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-            </filter>
-          </defs>
-          <g className="map-grid">
-            <path d="M20 85H400M20 145H400M20 205H400M20 265H400M20 325H400" />
-            <path d="M85 20V400M145 20V400M205 20V400M265 20V400M325 20V400" />
-          </g>
-          <path className="dispatch-route route-a" d="M210 210 C145 190 112 132 62 82" />
-          <path className="dispatch-route route-b" d="M210 210 C264 164 308 128 358 82" />
-          <path className="dispatch-route route-c" d="M210 210 C264 266 309 306 358 348" />
-          <path className="dispatch-route route-d" d="M210 210 C146 262 108 304 62 348" />
-          <g className="vendor-pin pin-a">
-            <circle cx="62" cy="82" r="25" />
-            <path d="M50 84h24l-4-10h-16zM54 84v8h16v-8M58 92v-8h8v8" />
-          </g>
-          <g className="vendor-pin pin-b">
-            <circle cx="358" cy="82" r="25" />
-            <path d="M346 84h24l-4-10h-16zM350 84v8h16v-8M354 92v-8h8v8" />
-          </g>
-          <g className="vendor-pin pin-c">
-            <circle cx="358" cy="348" r="25" />
-            <path d="M346 350h24l-4-10h-16zM350 350v8h16v-8M354 358v-8h8v8" />
-          </g>
-          <g className="vendor-pin pin-d">
-            <circle cx="62" cy="348" r="25" />
-            <path d="M50 350h24l-4-10h-16zM54 350v8h16v-8M58 358v-8h8v8" />
-          </g>
-          <g className="property-building">
-            <circle cx="210" cy="210" r="72" />
-            <path className="property-roof" d="M170 206 210 171l40 35" />
-            <path d="M178 201v50h64v-50M194 251v-29h18v29M202 192h16" />
-            <path className="property-window" d="M184 216h11v11h-11zM225 216h11v11h-11z" />
-            <path className="inspection-sweep" d="M164 235h92" />
-          </g>
-          <g className="dispatch-bead">
-            <circle r="6" />
-            <animateMotion dur="4.2s" repeatCount="indefinite" path="M210 210 C145 190 112 132 62 82" />
-          </g>
-          <g className="dispatch-bead bead-two">
-            <circle r="6" />
-            <animateMotion dur="5.1s" begin="-2.4s" repeatCount="indefinite" path="M210 210 C264 164 308 128 358 82" />
-          </g>
-        </svg>
-        <div className="work-order-chip">
-          <span className="chip-icon">✓</span>
-          <div><small>PRESERVATION ORDER</small><strong>Vendor dispatched</strong></div>
-          <span className="chip-status">LIVE</span>
+        <div className="control-board">
+          <div className="control-board-head">
+            <div><small>PROPERTY CONTROL</small><strong>148 Cedar Lane</strong></div>
+            <span><i /> LIVE</span>
+          </div>
+          <div className="control-board-body">
+            <div className="floorplan-panel">
+              <div className="floorplan-head"><span>INSPECTION MAP</span><b>04 ITEMS</b></div>
+              <svg className="floorplan" viewBox="0 0 260 150" focusable="false">
+                <path className="floorplan-base" d="M24 18H236V132H24ZM24 78H236M92 18V132M164 78V132M92 78H164" />
+                <path className="floorplan-door" d="M92 92h26M164 96h26M52 78v18M198 78v18" />
+                <circle className="issue issue-one" cx="66" cy="48" r="5" />
+                <circle className="issue issue-two" cx="126" cy="105" r="5" />
+                <circle className="issue issue-three" cx="198" cy="52" r="5" />
+                <path className="floorplan-scan" d="M18 28H242" />
+              </svg>
+              <div className="floorplan-status"><span><i /> Inspection active</span><b>68%</b></div>
+            </div>
+            <div className="dispatch-panel">
+              <div className="dispatch-head"><span>VENDOR ROUTING</span><strong>2 / 3</strong></div>
+              <div className="vendor-route route-selected">
+                <span className="vendor-monogram">RP</span>
+                <div><strong>River Plumbing</strong><small>92% fit · Available</small></div>
+                <b>✓</b>
+              </div>
+              <div className="vendor-route route-next">
+                <span className="vendor-monogram">HC</span>
+                <div><strong>Horizon Contracting</strong><small>87% fit · Checking</small></div>
+                <b>→</b>
+              </div>
+              <div className="dispatch-progress"><span /></div>
+              <small className="dispatch-caption">Routing work order to qualified vendor</small>
+            </div>
+          </div>
+          <div className="control-board-foot">
+            <span className="foot-step step-done"><i>✓</i> Property</span>
+            <span className="foot-line" />
+            <span className="foot-step step-active"><i>2</i> Vendor</span>
+            <span className="foot-line" />
+            <span className="foot-step"><i>3</i> Maintenance</span>
+          </div>
         </div>
-        <div className="vendor-score vendor-score-a"><b>92</b><span>Vendor fit</span></div>
-        <div className="vendor-score vendor-score-b"><b>87</b><span>Capacity</span></div>
-        <div className="preservation-stage">
-          <span className="stage-node stage-active"><i>1</i>Inspect</span>
-          <span className="stage-line" />
-          <span className="stage-node stage-match"><i>2</i>Match</span>
-          <span className="stage-line" />
-          <span className="stage-node stage-maintain"><i>3</i>Maintain</span>
-        </div>
-      </div>
+        <div className="control-cursor"><span /><b>Vengreet agent</b></div>
       </div>
     </section>
     <section className="login-panel">
