@@ -51,32 +51,54 @@ Vengreet keeps a registry of your vendors, communicates through a portal, email,
 
 <div align="center">
 
-<img src="docs/demo/vengreet-demo.gif" alt="Demo: sign in, add a property, create a work order" width="800">
+<img src="docs/demo/vengreet-demo.gif" alt="Demo: work orders dispatched to vendors by SMS and voice call" width="800">
 
-<a href="docs/demo/vengreet-demo.mp4">Watch the full-quality video (MP4)</a>
+<a href="docs/demo/vengreet-demo.mp4">Watch the 90-second video with sound (MP4)</a>
 
 </div>
 
-> Captured from the React console with **sample data** served by a temporary stand-in API, not the FastAPI backend. Vendor dispatch and statuses are simulated.
+> Recorded against the real FastAPI backend and React console with sample data. Twilio is replaced by the local stand-in in [`local-test/`](local-test/README.md), so no real text or call is sent. The "vendor phone" screens are a demo view, not part of the console, and the call audio is synthesised.
+
+### SMS dispatch
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/07-sms-offer.png" alt="Agent texts the job offer"><br><sub><b>Agent texts the job offer</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/08-sms-reply.png" alt="Vendor accepts by SMS"><br><sub><b>Vendor accepts by SMS</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/06-new-work-order.png" alt="Create the work order"><br><sub><b>Create the work order</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/09-sms-pending-approval.png" alt="Waits for a person's approval"><br><sub><b>Waits for a person's approval</b></sub></td>
+</tr>
+</table>
+
+### Voice call dispatch
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/10-voice-call.png" alt="Agent calls with an AI disclosure"><br><sub><b>Agent calls with an AI disclosure</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/11-voice-answer.png" alt="Vendor accepts by voice"><br><sub><b>Vendor accepts by voice</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/12-voice-result.png" alt="Result in the console"><br><sub><b>Result in the console</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/02-overview.png" alt="Operations overview"><br><sub><b>Operations overview</b></sub></td>
+</tr>
+</table>
+
+### Operations console
 
 <table>
 <tr>
 <td width="50%" align="center"><img src="docs/screenshots/01-login.png" alt="Sign in"><br><sub><b>Sign in</b></sub></td>
-<td width="50%" align="center"><img src="docs/screenshots/02-overview.png" alt="Operations overview"><br><sub><b>Operations overview</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/03-add-property.png" alt="Add a property"><br><sub><b>Add a property</b></sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="docs/screenshots/03-properties.png" alt="Property registry"><br><sub><b>Property registry</b></sub></td>
-<td width="50%" align="center"><img src="docs/screenshots/04-add-property.png" alt="Add a property"><br><sub><b>Add a property</b></sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="docs/screenshots/05-new-work-order.png" alt="New work order"><br><sub><b>New work order</b></sub></td>
-<td width="50%" align="center"><img src="docs/screenshots/06-work-orders.png" alt="Work orders"><br><sub><b>Work orders</b></sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="docs/screenshots/07-vendors.png" alt="Vendor registry"><br><sub><b>Vendor registry</b></sub></td>
-<td></td>
+<td width="50%" align="center"><img src="docs/screenshots/04-properties.png" alt="Property registry"><br><sub><b>Property registry</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/05-vendors.png" alt="Vendor registry"><br><sub><b>Vendor registry</b></sub></td>
 </tr>
 </table>
+
+To record again, start from an empty database, follow [`local-test/README.md`](local-test/README.md) to start both servers and the console, then run `python local-test/record_demo.py` (also needs Playwright, ffmpeg and espeak-ng) instead of `scenario.py`.
 
 ---
 
