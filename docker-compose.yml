@@ -13,7 +13,8 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://vengreet:vengreet@db:5432/vengreet
-    depends_on: { db: { condition: service_healthy } }
+      REDIS_URL: redis://redis:6379/0
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
     ports: ["8000:8000"]
   frontend:
     build: ./frontend

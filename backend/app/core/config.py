@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     max_failed_logins: int = 5
     lockout_minutes: int = 15
     login_rate_limit_per_minute: int = 20
+    redis_url: str = ""  # set when running more than one API process
     cors_origins: str = "http://localhost:3000"
 
     # Messaging

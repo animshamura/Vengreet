@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, String, Text
+from sqlalchemy import JSON, Boolean, Date, LargeBinary, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.time import utcnow
@@ -39,6 +39,10 @@ class VendorDocument(Base, TimestampMixin):
     doc_type: Mapped[str] = mapped_column(String(60), nullable=False)
     reference: Mapped[str | None] = mapped_column(String(200))
     expires_on: Mapped[date | None] = mapped_column(Date)
+    file_name: Mapped[str | None] = mapped_column(String(200))
+    content_type: Mapped[str | None] = mapped_column(String(100))
+    # Stored in the database so every API process sees the same files; loaded only on download.
+    file_data: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
 
 
 class VendorEvent(Base):

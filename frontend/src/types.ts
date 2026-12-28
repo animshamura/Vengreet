@@ -1,0 +1,5 @@
+export type User = { id: string; full_name: string; email: string; role: string; is_active: boolean; permissions: string[] };
+export type Property = { id: string; address: string; city: string; state: string; postal_code: string; occupancy_status: string; property_type: string };
+export type Task = { id: string; title: string; status: string; priority: string; work_order_type: string; category: string | null; property_id: string | null; description: string | null; budget_cents: number | null; agreed_price_cents: number | null; assigned_vendor_id: string | null; attention_reason: string | null; progress_percent: number; created_at: string };
+export type Vendor = { id: string; name: string; category: string | null; status: string; email: string | null; phone: string | null; contact_name: string | null; preferred_channel: string; opted_out_channels: string[]; has_portal_login: boolean };
+export type Message = { id: string; vendor_id: string; direction: string; channel: string; subject: string | null; body: string; status: string; error: string | null; read_at: string | null; created_at: string };

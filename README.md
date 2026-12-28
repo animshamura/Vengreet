@@ -53,7 +53,7 @@ Vengreet keeps a registry of your vendors, communicates through a portal, email,
 
 <img src="docs/demo/vengreet-demo.gif" alt="Demo: work orders dispatched to vendors by SMS and voice call" width="800">
 
-<a href="docs/demo/vengreet-demo.mp4">Watch the 90-second video with sound (MP4)</a>
+<a href="docs/demo/vengreet-demo.mp4">Watch the video with sound (MP4)</a>
 
 </div>
 
@@ -68,7 +68,7 @@ Vengreet keeps a registry of your vendors, communicates through a portal, email,
 </tr>
 <tr>
 <td width="50%" align="center"><img src="docs/screenshots/06-new-work-order.png" alt="Create the work order"><br><sub><b>Create the work order</b></sub></td>
-<td width="50%" align="center"><img src="docs/screenshots/09-sms-pending-approval.png" alt="Waits for a person's approval"><br><sub><b>Waits for a person's approval</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/09-sms-pending-approval.png" alt="Over budget: approve in the console"><br><sub><b>Over budget: approve in the console</b></sub></td>
 </tr>
 </table>
 
@@ -96,6 +96,13 @@ Vengreet keeps a registry of your vendors, communicates through a portal, email,
 <td width="50%" align="center"><img src="docs/screenshots/04-properties.png" alt="Property registry"><br><sub><b>Property registry</b></sub></td>
 <td width="50%" align="center"><img src="docs/screenshots/05-vendors.png" alt="Vendor registry"><br><sub><b>Vendor registry</b></sub></td>
 </tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/13-settings.png" alt="Automation settings"><br><sub><b>Automation settings</b></sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/14-invoices.png" alt="Invoices and payments"><br><sub><b>Invoices and payments</b></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/15-messages-calls.png" alt="Messages and call transcripts"><br><sub><b>Messages and call transcripts</b></sub></td>
+</tr>
 </table>
 
 To record again, start from an empty database, follow [`local-test/README.md`](local-test/README.md) to start both servers and the console, then run `python local-test/record_demo.py` (also needs Playwright, ffmpeg and espeak-ng) instead of `scenario.py`.
@@ -120,6 +127,13 @@ Companies that rely on many outside vendors (plumbers, electricians, couriers, c
 ---
 
 ## 2. Feature summary
+
+### Added in this version
+- Console screens for work-order actions, messages and call transcripts, vendors, alerts, users, settings, organizations and the vendor portal
+- Compliance document upload (PDF, PNG or JPEG, up to 5 MB), stored in the database
+- Invoices: record, approve, reject and mark paid. **No money is moved**; there is no payment gateway
+- Set `REDIS_URL` to share rate limits and run monitoring once across several API processes
+- `python scripts/twilio_check.py +YOURNUMBER` sends one real SMS and call to check a live Twilio account
 
 ### Foundation
 - JWT authentication with refresh-token rotation and reuse detection, account lockout, login rate limiting
@@ -349,7 +363,7 @@ vengreet/
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -q          # 114 passed
+pytest -q          # 120 passed
 ```
 
 ### Run the operations console
@@ -629,10 +643,10 @@ Every business table carries `org_id`. Migrations: `0001` foundation, `0002` ven
 - **Provider credentials and callback URLs require deployment configuration.** Twilio has not been exercised against a live account in this environment.
 - **LLM reply reader** is implemented but only tested with a fake classifier; it has never been run against the live API. The agent works without it.
 - **PostgreSQL and Docker have not been exercised in this environment.** Backend tests and migration upgrade/checks ran on SQLite.
-- In-memory rate limiter and in-process scheduler are per-process; use Redis / cron for multi-worker deployments.
-- No document file upload (metadata and expiry date only).
+- Without `REDIS_URL`, rate limits and the scheduler are per-process. Redis support is tested with an in-memory fake, not a real server.
+- Uploaded documents are not scanned for malware.
 
-**Roadmap ideas:** price negotiation within limits, parallel offers, human-approved reassignment of overdue tasks, quotes/invoices/payments, QC inspections, compliance policy Q&A, Postgres row-level security and deeper frontend workflows.
+**Roadmap ideas:** price negotiation within limits, parallel offers, human-approved reassignment of overdue tasks, payment gateway, QC inspections, compliance policy Q&A, Postgres row-level security and deeper frontend workflows.
 
 ---
 
@@ -646,7 +660,7 @@ cd ../frontend
 npm install
 npm run build
 ```
-114 backend tests run without external services using in-memory SQLite. Coverage highlights: authentication and token rotation, role permissions, tenant isolation on every vendor/task/alert endpoint, property-linked work orders, audit-chain integrity, messaging guardrails (opt-out, caps, header injection, production failure recording), Twilio SMS/voice adapters and callbacks, webhook security and de-duplication, vendor scorecards and alert lifecycle, reply understanding (including negations and mixed signals), every auto-assign limit, the compliance hard gate, offer expiry and re-dispatch, check-ins, voice rules, and prompt-injection attempts. The React console is type-checked and production-built with Vite.
+120 backend tests run without external services using in-memory SQLite. Coverage highlights: authentication and token rotation, role permissions, tenant isolation on every vendor/task/alert endpoint, property-linked work orders, audit-chain integrity, messaging guardrails (opt-out, caps, header injection, production failure recording), Twilio SMS/voice adapters and callbacks, webhook security and de-duplication, vendor scorecards and alert lifecycle, reply understanding (including negations and mixed signals), every auto-assign limit, the compliance hard gate, offer expiry and re-dispatch, check-ins, voice rules, and prompt-injection attempts. The React console is type-checked and production-built with Vite.
 
 ---
 

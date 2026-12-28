@@ -5,9 +5,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import audit_logs, auth, messages, monitoring, organizations, portal, properties, tasks, users, vendors, webhooks
+from app.api.v1 import audit_logs, auth, invoices, messages, monitoring, organizations, portal, properties, tasks, users, vendors, webhooks
 from app.core.config import settings
 from app.core.db import SessionLocal
+from app.core.ratelimit import claim_run
 
 log = logging.getLogger("vengreet.monitor")
 
@@ -23,7 +24,8 @@ def _monitor_once() -> None:
 async def _monitor_loop(minutes: int) -> None:
     while True:
         try:
-            await asyncio.to_thread(_monitor_once)
+            if claim_run("monitor", max(minutes * 60 - 5, 1)):
+                await asyncio.to_thread(_monitor_once)
         except Exception:  # never let one bad run kill the loop
             log.exception("monitor run failed")
         await asyncio.sleep(minutes * 60)
@@ -45,7 +47,7 @@ def create_app() -> FastAPI:
                        allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
     for r in (auth.router, organizations.router, users.router, audit_logs.router,
               vendors.router, properties.router, messages.router, portal.router, webhooks.router, monitoring.router,
-              tasks.router, tasks.policy_router, tasks.calls_router):
+              tasks.router, tasks.policy_router, tasks.calls_router, invoices.router):
         app.include_router(r, prefix="/api/v1")
 
     @app.get("/health")

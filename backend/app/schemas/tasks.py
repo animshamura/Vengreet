@@ -133,6 +133,8 @@ class CallOut(ORM):
     vendor_id: str
     task_id: str | None
     purpose: str
+    script: str
+    transcript: list
     status: str
     provider: str | None
     error: str | None

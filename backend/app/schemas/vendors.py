@@ -70,6 +70,7 @@ class DocumentOut(ORM):
     doc_type: str
     reference: str | None
     expires_on: date | None
+    file_name: str | None = None
 
 
 class EventCreate(BaseModel):

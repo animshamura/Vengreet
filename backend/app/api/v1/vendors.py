@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -158,6 +158,46 @@ def delete_document(vendor_id: str, doc_id: str, request: Request,
     audit.record(db, org_id=v.org_id, actor_id=actor.id, action="vendor.document_deleted", entity_type="vendor",
                  entity_id=v.id, details={"doc_id": doc_id}, ip=client_ip(request))
     db.commit()
+
+
+MAX_FILE_BYTES = 5 * 1024 * 1024
+FILE_SIGNATURES = {b"%PDF-": "application/pdf", b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg"}
+
+
+def _document(db: Session, v: Vendor, doc_id: str) -> VendorDocument:
+    d = db.scalar(select(VendorDocument).where(VendorDocument.id == doc_id, VendorDocument.vendor_id == v.id))
+    if not d:
+        raise HTTPException(404, "Not found")
+    return d
+
+
+@router.put("/{vendor_id}/documents/{doc_id}/file", response_model=DocumentOut)
+def upload_document(vendor_id: str, doc_id: str, request: Request, file: UploadFile = File(...),
+                    actor: User = Depends(require("vendor:manage")), db: Session = Depends(get_db)):
+    v = get_vendor(db, actor, vendor_id)
+    d = _document(db, v, doc_id)
+    data = file.file.read(MAX_FILE_BYTES + 1)
+    if len(data) > MAX_FILE_BYTES:
+        raise HTTPException(413, "File is larger than 5 MB")
+    kind = next((t for sig, t in FILE_SIGNATURES.items() if data.startswith(sig)), None)
+    if not kind:
+        raise HTTPException(415, "Only PDF, PNG or JPEG files are accepted")
+    name = "".join(c for c in (file.filename or "document") if c.isascii() and (c.isalnum() or c in "._- "))
+    d.file_data, d.content_type, d.file_name = data, kind, name[-200:] or "document"
+    audit.record(db, org_id=v.org_id, actor_id=actor.id, action="vendor.document_uploaded", entity_type="vendor",
+                 entity_id=v.id, details={"doc_id": d.id, "bytes": len(data)}, ip=client_ip(request))
+    db.commit()
+    return d
+
+
+@router.get("/{vendor_id}/documents/{doc_id}/file")
+def download_document(vendor_id: str, doc_id: str, actor: User = Depends(require("compliance:read", "vendor:read")),
+                      db: Session = Depends(get_db)):
+    d = _document(db, get_vendor(db, actor, vendor_id), doc_id)
+    if not d.file_data:
+        raise HTTPException(404, "No file uploaded")
+    return Response(d.file_data, media_type=d.content_type, headers={
+        "Content-Disposition": f'attachment; filename="{d.file_name}"', "X-Content-Type-Options": "nosniff"})
 
 
 # ---- performance events + scorecard ---------------------------------------------------------

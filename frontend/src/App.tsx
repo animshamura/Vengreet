@@ -1,13 +1,20 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
+import { Api, Page, Token, createApi } from "./api";
+import { Property, Task, User, Vendor } from "./types";
+import { Status, title, useLoad } from "./ui";
+import WorkOrders from "./pages/WorkOrders";
+import Messages from "./pages/Messages";
+import Vendors from "./pages/Vendors";
+import Portal from "./pages/Portal";
+import Invoices from "./pages/Invoices";
+import Organizations from "./pages/Organizations";
+import { Alerts, Settings, Users } from "./pages/Admin";
 
-type Page = "overview" | "properties" | "work-orders" | "vendors";
-type Token = { access_token: string; refresh_token: string };
-type User = { full_name: string; email: string; role: string; permissions: string[] };
-type Property = { id: string; address: string; city: string; state: string; postal_code: string; occupancy_status: string; property_type: string };
-type Task = { id: string; title: string; status: string; priority: string; work_order_type: string; category: string | null; property_id: string | null; due_at: string | null; attention_reason: string | null; assigned_vendor_id: string | null };
-type Vendor = { id: string; name: string; category: string | null; status: string; email: string | null; phone: string | null };
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const KEY = "vengreet_tokens";
+const stored = (): Token | null => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
+const PAGES: [string, string, string][] = [["overview", "⌂", "workorder:read"], ["properties", "▣", "workorder:read"],
+  ["work-orders", "✓", "workorder:read"], ["vendors", "◇", "vendor:read"], ["messages", "✉", "communication:read"],
+  ["alerts", "!", "monitoring:read"], ["invoices", "$", "invoice:read"], ["users", "◎", "user:read"], ["settings", "⚙", "automation:manage"]];
 
 function BrandMark() {
   return <span className="mark" aria-hidden="true">
@@ -19,46 +26,13 @@ function BrandMark() {
   </span>;
 }
 
-const api = async <T,>(
-  path: string,
-  token?: Token,
-  init?: RequestInit,
-  onRefresh?: (token: Token) => void,
-): Promise<T> => {
-  const request = (accessToken?: string) => fetch(`${API_BASE_URL}/api/v1${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      ...init?.headers,
-    },
-  });
-  let res = await request(token?.access_token);
-  if (res.status === 401 && token?.refresh_token && onRefresh) {
-    const refresh = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh_token: token.refresh_token }),
-    });
-    if (!refresh.ok) throw new Error("Your session has expired");
-    const next = await refresh.json() as Token;
-    onRefresh(next);
-    res = await request(next.access_token);
-  }
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.detail || `Request failed (${res.status})`);
-  }
-  return res.status === 204 ? (undefined as T) : res.json();
-};
-
-function Login({ onLogin }: { onLogin: (token: Token) => void }) {
+function Login({ api, onLogin }: { api: Api; onLogin: (token: Token) => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setError("");
-    try { onLogin(await api<Token>("/auth/login", undefined, { method: "POST", body: JSON.stringify({ email, password }) })); }
+    try { onLogin(await api<Token>("/auth/login", "POST", { email, password })); }
     catch (err) { setError(err instanceof Error ? err.message : "Unable to sign in"); }
   };
   return <main className="login-shell">
@@ -109,88 +83,18 @@ function Login({ onLogin }: { onLogin: (token: Token) => void }) {
   </main>;
 }
 
-function App() {
-  const [token, setToken] = useState<Token | null>(() => {
-    try {
-      const raw = localStorage.getItem("vengreet_tokens");
-      return raw ? JSON.parse(raw) as Token : null;
-    } catch {
-      localStorage.removeItem("vengreet_tokens");
-      return null;
-    }
-  });
-  const [page, setPage] = useState<Page>("overview");
-  const [user, setUser] = useState<User | null>(null);
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!token) return;
-    localStorage.setItem("vengreet_tokens", JSON.stringify(token));
-    Promise.all([
-      api<User>("/auth/me", token, undefined, setToken),
-      api<{ items: Property[] }>("/properties", token, undefined, setToken),
-      api<{ items: Task[] }>("/tasks", token, undefined, setToken),
-      api<{ items: Vendor[] }>("/vendors", token, undefined, setToken),
-    ]).then(([u, p, t, v]) => { setUser(u); setProperties(p.items); setTasks(t.items); setVendors(v.items); })
-      .catch(err => setError(err.message)).finally(() => setLoading(false));
-  }, [token]);
-
-  const logout = () => { localStorage.removeItem("vengreet_tokens"); setToken(null); setUser(null); };
-  const refresh = async () => {
-    if (!token) return;
-    const data = await api<{ items: Property[] }>("/properties", token, undefined, setToken);
-    setProperties(data.items);
-  };
-  const createProperty = async (body: Record<string, string>) => {
-    if (!token) return;
-    await api<Property>("/properties", token, { method: "POST", body: JSON.stringify(body) }, setToken);
-    await refresh();
-  };
-  const createTask = async (body: Record<string, unknown>) => {
-    if (!token) return;
-    await api<Task>("/tasks", token, { method: "POST", body: JSON.stringify(body) }, setToken);
-    const data = await api<{ items: Task[] }>("/tasks", token, undefined, setToken);
-    setTasks(data.items);
-  };
-  const attention = tasks.filter(t => t.attention_reason).length;
-  const active = tasks.filter(t => !["completed", "cancelled"].includes(t.status)).length;
-
-  if (!token) return <Login onLogin={setToken} />;
-  if (loading) return <main className="loading">Loading operations workspace…</main>;
-  if (error) return <main className="loading error">{error}<button onClick={logout}>Sign out</button></main>;
-
-  return <div className="app-shell">
-    <aside>
-      <div className="brand"><BrandMark /><span>Vengreet</span></div>
-      <nav>
-        {(["overview", "properties", "work-orders", "vendors"] as Page[]).map(p =>
-          <button key={p} className={page === p ? "active" : ""} onClick={() => setPage(p)}>
-            <span>{p === "overview" ? "⌂" : p === "properties" ? "▣" : p === "work-orders" ? "✓" : "◇"}</span>
-            {p.replace("-", " ").replace(/\b\w/g, c => c.toUpperCase())}
-          </button>)}
-      </nav>
-      <div className="user"><div className="avatar">{user?.full_name.charAt(0)}</div><div><strong>{user?.full_name}</strong><small>{user?.role.replace("_", " ")}</small></div></div>
-      <button className="logout" onClick={logout}>Sign out</button>
-    </aside>
-    <main>
-      <header><div><span className="eyebrow">Vendor operations</span><h1>{page.replace("-", " ").replace(/\b\w/g, c => c.toUpperCase())}</h1></div><span className="live">● Live</span></header>
-      {page === "overview" && <Overview tasks={tasks} properties={properties} vendors={vendors} active={active} attention={attention} />}
-      {page === "properties" && <Properties properties={properties} onCreate={createProperty} />}
-      {page === "work-orders" && <WorkOrders tasks={tasks} properties={properties} onCreate={createTask} />}
-      {page === "vendors" && <Vendors vendors={vendors} />}
-    </main>
-  </div>;
-}
-
 function Overview({ tasks, properties, vendors, active, attention }: { tasks: Task[]; properties: Property[]; vendors: Vendor[]; active: number; attention: number }) {
   const completed = tasks.filter(t => t.status === "completed").length;
   const urgent = tasks.filter(t => t.priority === "urgent").length;
   const openTasks = tasks.filter(t => !["completed", "cancelled"].includes(t.status));
   const recentTasks = [...tasks].slice(0, 5);
+
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(Date.now() - (6 - i) * 86400000);
+    const key = date.toISOString().slice(0, 10);
+    return { key, day: date.toLocaleDateString("en", { weekday: "short", timeZone: "UTC" }), count: tasks.filter(t => t.created_at.startsWith(key)).length };
+  });
+  const peak = Math.max(1, ...week.map(d => d.count));
 
   return <>
     <section className="overview-hero">
@@ -234,21 +138,9 @@ function Overview({ tasks, properties, vendors, active, attention }: { tasks: Ta
       </table>
       </section>
       <aside className="insights-panel">
-        <div className="insight-heading"><span>Operations trend</span><strong>{urgent ? `${urgent} urgent` : "Stable"}</strong></div>
-        <div className="trend-chart" aria-hidden="true">
-          <div className="trend-grid"><i /><i /><i /><i /></div>
-          <svg viewBox="0 0 240 90" preserveAspectRatio="none" focusable="false">
-            <defs>
-              <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#d2a85f" stopOpacity=".34" />
-                <stop offset="1" stopColor="#d2a85f" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path className="trend-area" d="M0 72 C35 68 48 52 76 58 S116 42 142 48 S190 28 240 18 L240 90 L0 90Z" />
-            <path className="trend-line" d="M0 72 C35 68 48 52 76 58 S116 42 142 48 S190 28 240 18" />
-            <circle className="trend-point" cx="240" cy="18" r="4" />
-          </svg>
-          <div className="trend-axis"><span>MON</span><span>WED</span><span>FRI</span><span>NOW</span></div>
+        <div className="insight-heading"><span>Created, last 7 days</span><strong>{urgent ? `${urgent} urgent` : "Stable"}</strong></div>
+        <div className="bars" role="img" aria-label={`Work orders created in the last 7 days: ${week.map(d => `${d.day} ${d.count}`).join(", ")}`}>
+          {week.map(d => <div key={d.key}><b>{d.count}</b><i style={{ height: `${(d.count / peak) * 60 + 2}px` }} /><span>{d.day}</span></div>)}
         </div>
         <div className="insight-stats">
           <div><span>Open</span><strong>{openTasks.length}</strong></div>
@@ -276,38 +168,82 @@ function Metric({ label, value, detail, alert }: { label: string; value: number;
   return <article className={alert ? "metric alert" : "metric"}><span>{label}</span><strong>{value}</strong><small>{detail}</small></article>;
 }
 
-function Status({ value }: { value: string }) {
-  return <span className={`status ${value}`}>{value.replace("_", " ")}</span>;
-}
-
-function Properties({ properties, onCreate }: { properties: Property[]; onCreate: (body: Record<string,string>) => Promise<void> }) {
+function Properties({ properties, onCreate, canEdit }: { canEdit: boolean; properties: Property[]; onCreate: (body: Record<string,string>) => Promise<void> }) {
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState("");
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const fd = new FormData(e.currentTarget);
-    await onCreate(Object.fromEntries(fd.entries()) as Record<string,string>);
-    setOpen(false);
+    setFailed("");
+    try { await onCreate(Object.fromEntries(fd.entries()) as Record<string,string>); setOpen(false); }
+    catch (err) { setFailed(err instanceof Error ? err.message : "Could not save"); }
   };
-  return <section className="panel"><div className="panel-title"><div><h2>Property registry</h2><p>Addresses, occupancy and access context</p></div><button className="primary" onClick={() => setOpen(true)}>+ Add property</button></div>
+  return <section className="panel"><div className="panel-title"><div><h2>Property registry</h2><p>Addresses, occupancy and access context</p></div>{canEdit && <button className="primary" onClick={() => setOpen(true)}>+ Add property</button>}</div>
+    {failed && <p className="notice bad">{failed}</p>}
     {open && <form className="form-grid" onSubmit={submit}><input name="address" placeholder="Street address" required /><input name="city" placeholder="City" required /><input name="state" placeholder="State" required /><input name="postal_code" placeholder="Postal code" required /><select name="property_type"><option value="single_family">Single family</option><option value="multi_family">Multi family</option><option value="condo">Condo</option><option value="commercial">Commercial</option></select><select name="occupancy_status"><option value="unknown">Unknown occupancy</option><option value="occupied">Occupied</option><option value="vacant">Vacant</option></select><button className="primary">Save property</button></form>}
     <table><thead><tr><th>Address</th><th>Type</th><th>Occupancy</th><th>Location</th></tr></thead><tbody>{properties.map(p => <tr key={p.id}><td><strong>{p.address}</strong></td><td>{p.property_type.replace("_", " ")}</td><td><Status value={p.occupancy_status} /></td><td>{p.city}, {p.state} {p.postal_code}</td></tr>)}</tbody></table>
   </section>;
 }
 
-function WorkOrders({ tasks, properties, onCreate }: { tasks: Task[]; properties: Property[]; onCreate: (body: Record<string,unknown>) => Promise<void> }) {
-  const [open, setOpen] = useState(false);
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const fd = new FormData(e.currentTarget);
-    await onCreate({ title: fd.get("title"), description: fd.get("description"), property_id: fd.get("property_id"), work_order_type: fd.get("work_order_type"), category: fd.get("category"), priority: fd.get("priority"), agent_managed: true });
-    setOpen(false);
-  };
-  return <section className="panel"><div className="panel-title"><div><h2>Work orders</h2><p>Preservation and maintenance jobs managed by the agent</p></div><button className="primary" onClick={() => setOpen(true)}>+ Create work order</button></div>
-    {open && <form className="form-grid" onSubmit={submit}><input name="title" placeholder="Work order title" required /><input name="description" placeholder="Scope of work" /><select name="property_id" required><option value="">Select property</option>{properties.map(p => <option value={p.id} key={p.id}>{p.address}</option>)}</select><select name="work_order_type"><option value="maintenance">Maintenance</option><option value="preservation">Preservation</option></select><select name="category"><option value="plumbing">Plumbing</option><option value="electrical">Electrical</option><option value="hvac">HVAC</option><option value="locksmith">Locksmith</option><option value="general">General</option></select><select name="priority"><option value="normal">Normal</option><option value="urgent">Urgent</option></select><button className="primary">Dispatch agent</button></form>}
-    <table><thead><tr><th>Work order</th><th>Type</th><th>Property</th><th>Status</th><th>Attention</th></tr></thead><tbody>{tasks.map(t => <tr key={t.id}><td><strong>{t.title}</strong><small>{t.category || "general"}</small></td><td><span className="tag">{t.work_order_type}</span></td><td>{properties.find(p => p.id === t.property_id)?.address || "—"}</td><td><Status value={t.status} /></td><td>{t.attention_reason || "—"}</td></tr>)}</tbody></table>
-  </section>;
+function App() {
+  const [token, setToken] = useState<Token | null>(stored);
+  const tokenRef = useRef(token);
+  const api = useMemo(() => createApi(() => tokenRef.current, t => {
+    tokenRef.current = t;
+    if (t) localStorage.setItem(KEY, JSON.stringify(t)); else localStorage.removeItem(KEY);
+    setToken(t);
+  }), []);
+  const signIn = (t: Token) => { tokenRef.current = t; localStorage.setItem(KEY, JSON.stringify(t)); setToken(t); };
+  const signOut = () => { tokenRef.current = null; localStorage.removeItem(KEY); setToken(null); };
+  if (!token) return <Login api={api} onLogin={signIn} />;
+  return <Shell api={api} signOut={signOut} />;
 }
 
-function Vendors({ vendors }: { vendors: Vendor[] }) {
-  return <section className="panel"><div className="panel-title"><div><h2>Vendor registry</h2><p>Eligibility, compliance and performance</p></div></div><table><thead><tr><th>Vendor</th><th>Category</th><th>Contact</th><th>Status</th></tr></thead><tbody>{vendors.map(v => <tr key={v.id}><td><strong>{v.name}</strong></td><td>{v.category || "General"}</td><td>{v.email || v.phone || "—"}</td><td><Status value={v.status} /></td></tr>)}</tbody></table></section>;
+function Shell({ api, signOut }: { api: Api; signOut: () => void }) {
+  const [selected, setPage] = useState("overview");
+  const me = useLoad(() => api<User>("/auth/me"), [api]);
+  if (!me.data) return <main className={me.error ? "loading error" : "loading"}>{me.error || "Loading operations workspace…"}{me.error && <button onClick={signOut}>Sign out</button>}</main>;
+  const user = me.data;
+  const can = (p: string) => user.permissions.includes(p);
+  const vendorLogin = user.role === "vendor";
+  // A super admin has no organization of their own, so they only manage organizations.
+  const superAdmin = user.role === "super_admin";
+  const pages = vendorLogin ? [] : superAdmin ? [["organizations", "▦", ""]] : PAGES.filter(p => can(p[2]));
+  const page = superAdmin ? "organizations" : selected;
+
+  return <div className="app-shell">
+    <aside>
+      <div className="brand"><BrandMark /><span>Vengreet</span></div>
+      <nav>{pages.map(([p, icon]) => <button key={p} className={page === p ? "active" : ""} onClick={() => setPage(p)}><span>{icon}</span>{title(p)}</button>)}</nav>
+      <div className="user"><div className="avatar">{user.full_name.charAt(0)}</div><div><strong>{user.full_name}</strong><small>{user.role.replace("_", " ")}</small></div></div>
+      <button className="logout" onClick={signOut}>Sign out</button>
+    </aside>
+    <main>
+      <header><div><span className="eyebrow">Vendor operations</span><h1>{vendorLogin ? "Vendor Portal" : title(page)}</h1></div></header>
+      {vendorLogin ? <Portal api={api} /> : <>
+        {(page === "overview" || page === "properties") && <Records key={page} api={api} page={page} can={can} />}
+        {page === "work-orders" && <WorkOrders api={api} can={can} />}
+        {page === "vendors" && <Vendors api={api} can={can} />}
+        {page === "messages" && <Messages api={api} can={can} />}
+        {page === "organizations" && <Organizations api={api} />}
+        {page === "invoices" && <Invoices api={api} can={can} />}
+        {page === "alerts" && <Alerts api={api} can={can} />}
+        {page === "users" && <Users api={api} can={can} me={user.id} />}
+        {page === "settings" && <Settings api={api} can={can} />}
+      </>}
+    </main>
+  </div>;
+}
+
+function Records({ api, page, can }: { api: Api; page: string; can: (p: string) => boolean }) {
+  const d = useLoad(async () => {
+    const [p, t, v] = await Promise.all([api<Page<Property>>("/properties?limit=200"), api<Page<Task>>("/tasks?limit=200"), api<Page<Vendor>>("/vendors?limit=200")]);
+    return { properties: p.items, tasks: t.items, vendors: v.items };
+  }, [api]);
+  if (!d.data) return <p>{d.error || "Loading…"}</p>;
+  const { properties, tasks, vendors } = d.data;
+  if (page === "properties") return <Properties properties={properties} canEdit={can("workorder:manage")} onCreate={async body => { await api("/properties", "POST", body); await d.reload(); }} />;
+  return <Overview tasks={tasks} properties={properties} vendors={vendors} attention={tasks.filter(t => t.attention_reason).length}
+    active={tasks.filter(t => !["completed", "cancelled"].includes(t.status)).length} />;
 }
 
 export default App;
